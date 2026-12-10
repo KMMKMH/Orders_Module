@@ -1,0 +1,25 @@
+import "../css/Product.css"
+import useCart from "../hooks/useCart";
+import type { ProductType } from "../types/data";
+
+type ProductComponentType = {
+    product: ProductType,
+}
+
+function Product({ product }: ProductComponentType) {
+    const { cart, handleAdd, handleRemove } = useCart();
+
+    return (
+        <div className="product">
+            <h3>{product.name}</h3>
+            <h5>{product.shortDescription}</h5>
+            <h5>{product.inStock}</h5>
+            <h5>{product.priceList.eurMinor ?? "No eur"} | {product.priceList.gbpMinor ?? "No gbp"}</h5>
+            <button onClick={() => handleRemove(product)}>-</button>
+            <span>{cart?.[product.id] ?? 0}</span>
+            <button onClick={() => handleAdd(product)}>+</button>
+        </div>
+    );
+}
+
+export default Product;
