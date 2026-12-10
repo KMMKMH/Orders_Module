@@ -7,7 +7,7 @@ type ProductComponentType = {
 }
 
 function Product({ product }: ProductComponentType) {
-    const { cart, handleAdd, handleRemove } = useCart();
+    const { cart, handleAdd, handleRemove, handleClearItem } = useCart();
 
     return (
         <div className="product">
@@ -15,9 +15,12 @@ function Product({ product }: ProductComponentType) {
             <h5>{product.shortDescription}</h5>
             <h5>{product.inStock}</h5>
             <h5>{product.priceList.eurMinor ?? "No eur"} | {product.priceList.gbpMinor ?? "No gbp"}</h5>
-            <button onClick={() => handleRemove(product)}>-</button>
-            <span>{cart?.[product.id] ?? 0}</span>
-            <button onClick={() => handleAdd(product)}>+</button>
+            <div className="actions">
+                <button onClick={() => handleRemove(product)}>-</button>
+                <span>{cart?.[product.id] ?? 0}</span>
+                <button onClick={() => handleAdd(product)}>+</button>
+                <button onClick={() => handleClearItem(product)}>Clear</button>
+            </div>
         </div>
     );
 }

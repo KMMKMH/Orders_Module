@@ -2,3 +2,8 @@
     background-color: whitesmoke;
     padding:10px 20px;
 }
+
+.product .actions {
+    display: flex;
+    gap: 10px;
+}

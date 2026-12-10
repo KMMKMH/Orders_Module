@@ -26,3 +26,16 @@
 .cart .panel label {
     padding-top: 10px;
 }
+
+.cart table {
+    margin-top: 20px;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.cart th, td {
+    overflow-wrap: break-word;
+    text-align: center;
+    border: 1px solid black;
+}
