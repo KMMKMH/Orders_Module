@@ -1,0 +1,28 @@
+.cart {
+    display: flex;
+    flex: 1;
+}
+
+.cart .details {
+    display: flex;
+    flex-direction: column;
+    flex: 2;
+}
+
+.cart .panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 20px;
+}
+
+.cart .panel form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 5px;
+}
+
+.cart .panel label {
+    padding-top: 10px;
+}
