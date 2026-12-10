@@ -1,0 +1,18 @@
+.mail {
+    display: flex;
+    flex: 1;
+    gap: 20px;
+}
+
+.mail .details {
+    display: flex;
+    flex-direction: column;
+    flex: 2;
+}
+
+.mail .panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+}
