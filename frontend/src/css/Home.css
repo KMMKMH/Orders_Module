@@ -1,0 +1,5 @@
+.home {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: auto auto auto;
+}
