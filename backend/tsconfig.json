@@ -3,12 +3,15 @@
         "target": "es2023",
         "module": "nodenext",
         "moduleResolution": "nodenext",
+        "types": ["node", "express", "cors", "pg"],
         "rootDir": "src",
         "outDir": "dist",
         "strict": true,
         "esModuleInterop": true,
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true,
+        "allowImportingTsExtensions": true,
+        "rewriteRelativeImportExtensions": true,
     },
     "include": ["src"]
 }

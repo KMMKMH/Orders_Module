@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Country {
+  GB
+  IE
+}
+
+enum Currency {
+  GBP
+  EUR
+}
+
+enum Category {
+  FURNITURE
+  ELECTRONICS
+  NULL
+}
+
+enum OrderStatus {
+  PENDING
+  EXPIRED
+  PAYING
+  PAID
+  REFUNDING
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  FAILED
+  PAID
+  REFUNDED
+}
+
+enum MailStatus {
+  PENDING
+  FAILED
+  SENT
+}
+
+model Customer {
+  id                   String           @id @default(uuid())
+  name                 String
+  email                String           @unique
+  deliveryCountry      Country
+  orderCurrency        Currency
+  completedOrdersCount Int              @default(0)
+  abandonedOrdersCount Int              @default(0)
+  discountCoupons      DiscountCoupon[]
+  orders               Order[]
+  mails                Mail[]
+}
+
+model DiscountCoupon {
+  code               String   @id @unique
+  expired            Boolean  @default(false)
+  discountPercentage Int
+  category           Category
+  customer           Customer @relation(fields: [customerId], references: [id])
+  customerId         String
+  orders             Order[]
+}
+
+model Product {
+  id                         String      @id @default(uuid())
+  name                       String
+  shortDescription           String
+  inStock                    Int         @default(0)
+  allowSellingWhenOutOfStock Boolean     @default(false)
+  category                   Category    @default(NULL)
+  gbpMinor                   Int?
+  eurMinor                   Int?
+  orderItems                 OrderItem[]
+}
+
+model Order {
+  id            String           @id @default(uuid())
+  customer      Customer         @relation(fields: [customerId], references: [id])
+  customerId    String
+  coupon        DiscountCoupon?  @relation(fields: [couponCode], references: [code])
+  couponCode    String?
+  status        OrderStatus      @default(PENDING)
+  subTotalMinor Int
+  totalMinor    Int
+  currency      Currency
+  country       Country
+  items         OrderItem[]
+  mail          Mail[]
+  payment       PaymentService[]
+  createdAt     DateTime         @default(now())
+  expiresAt     DateTime
+  paidAt        DateTime?
+  refundedAt    DateTime?
+}
+
+model OrderItem {
+  id         String  @id @default(uuid())
+  order      Order   @relation(fields: [orderId], references: [id])
+  orderId    String
+  product    Product @relation(fields: [productId], references: [id])
+  productId  String
+  quantity   Int
+  totalMinor Int
+}
+
+model Mail {
+  id         String     @id @default(uuid())
+  status     MailStatus @default(PENDING)
+  order      Order      @relation(fields: [orderId], references: [id])
+  orderId    String
+  customer   Customer   @relation(fields: [customerId], references: [id])
+  customerId String
+  body       String     @default("")
+  attempts   Int        @default(0)
+  createdAt  DateTime   @default(now())
+}
+
+model MailSetting {
+  id   Int     @id @default(autoincrement())
+  fail Boolean @default(false)
+}
+
+model PaymentService {
+  id        String        @id @default(uuid())
+  status    PaymentStatus @default(PENDING)
+  order     Order         @relation(fields: [orderId], references: [id])
+  orderId   String
+  createdAt DateTime      @default(now())
+}
