@@ -1,5 +1,7 @@
 import Header from './components/Header';
+import Product from './components/Product';
 import './css/Home.css'
+import { products } from './Data/productsData';
 
 function Home() {
 
@@ -7,6 +9,12 @@ function Home() {
     <section>
       <Header />
       <section className='home page'>
+        {products ? 
+        <>
+        {products.map((product) => (
+          <Product key={product.id} product={product}/>
+        ))}
+        </> : <></>}
       </section>
     </section>
   );
