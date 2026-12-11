@@ -33,12 +33,12 @@ async function main() {
         { code: 'HOME20', discountPercentage: 20, category: Category.FURNITURE },
         { code: 'OLD25', discountPercentage: 25, category: null, expired: true },
     ];
-    for (const customer of customers) {
-        for (const coupon of coupons) {
-            await prisma.discountCoupon.upsert({ where: { code: coupon.code }, create: { ...coupon, customer: { connect: { id: customer.id } } }, update: {} });
-        }
+
+    const customerIds = customers.map((customer) => ({ id: customer.id }));
+    for (const coupon of coupons) {
+        await prisma.discountCoupon.upsert({ where: { code: coupon.code }, create: { ...coupon, customers: { connect: customerIds } }, update: {} });
     }
-    
+
     await prisma.mailSetting.upsert({ where: { id: 1 }, create: { id: 1 }, update: {} });
 
 

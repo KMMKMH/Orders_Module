@@ -1,6 +1,6 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
   importFileExtension = "ts"
 }
 
@@ -59,11 +59,11 @@ model Customer {
 }
 
 model DiscountCoupon {
-  code               String   @id @unique
-  expired            Boolean  @default(false)
+  code               String     @id @unique
+  expired            Boolean    @default(false)
   discountPercentage Int
   category           Category?
-  customer           Customer[]
+  customers          Customer[]
   orders             Order[]
 }
 
@@ -91,8 +91,8 @@ model Order {
   currency      Currency
   country       Country
   items         OrderItem[]
-  mail          Mail[]
-  payment       PaymentService[]
+  mails         Mail[]
+  payments      PaymentService[]
   createdAt     DateTime         @default(now())
   expiresAt     DateTime
   paidAt        DateTime?
