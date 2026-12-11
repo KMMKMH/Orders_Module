@@ -5,7 +5,7 @@ import './css/Home.css'
 import { useProducts } from './hooks/useProducts';
 
 function Home() {
-  const { loading, products, fetchProducts } = useProducts();
+  const { error, loading, products, fetchProducts } = useProducts();
 
   useEffect(() => {
     fetchProducts()
@@ -15,13 +15,21 @@ function Home() {
     <section>
       <Header />
       <section className='home page'>
-        {loading && !products ? (<h1>Loading...</h1>) : (<></>)}
-        {products ?
+        {loading && !products && (<h1>Loading...</h1>)}
+        {error ? (
+          <div>
+            <h1>{error.title}</h1>
+            <h2>{error.description}</h2>
+          </div>
+        ) : products ? (
           <>
             {products.map((product) => (
               <Product key={product.id} product={product} />
             ))}
-          </> : <h1>Empty</h1>}
+          </>
+        ) : (
+          <h1>Empty</h1>
+        )}
       </section>
     </section>
   );
