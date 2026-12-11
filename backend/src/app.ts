@@ -5,7 +5,7 @@ import productsRoute from "./routes/products.ts";
 
 const app = express();
 
-app.use("/product", productsRoute);
+app.use("/products", productsRoute);
 
 async function main() {
     console.log("Connecting to Database...");
