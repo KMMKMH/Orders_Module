@@ -10,33 +10,42 @@ if (!connectionString) {
 }
 
 const adapter = new PrismaPg({
-    connectionString: connectionString
+    connectionString: connectionString,
 });
 
 export const prisma = new PrismaClient({ adapter });
 
-export async function atomic<T>(transaction: (transactionClient: Prisma.TransactionClient) => Promise<T>): Promise<T | BackendErrorType> {
+export async function atomic<T>(
+    transaction: (transactionClient: Prisma.TransactionClient) => Promise<T>,
+): Promise<T | BackendErrorType> {
     for (let attempt = 0; attempt < 4; attempt++) {
         try {
-            return await prisma.$transaction(transaction, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+            return await prisma.$transaction(transaction, {
+                isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+            });
         } catch (error) {
-            if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2034') {
+            if (
+                !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+                error.code !== "P2034"
+            ) {
                 console.error(error);
                 const response: BackendErrorType = {
                     status: 500,
                     description: "Transaction Error",
-                }
+                };
                 return response;
-            };
+            }
 
             //Generate a random time interval to prevent another conflict in case of more than 2 connections
-            await new Promise(resolve => setTimeout(resolve, 20 * (attempt + 1) + Math.random() * 30));
+            await new Promise((resolve) =>
+                setTimeout(resolve, 20 * (attempt + 1) + Math.random() * 30),
+            );
         }
     }
 
     const response: BackendErrorType = {
         status: 500,
         description: "Retries exhausted. Please try again later",
-    }
+    };
     return response;
 }

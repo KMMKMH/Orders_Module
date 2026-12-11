@@ -14,7 +14,4 @@ async function postOrder(req: Request, res: Response): Promise<void> {
     return;
 }
 
-export {
-    getOrder,
-    postOrder,
-}
+export { getOrder, postOrder };

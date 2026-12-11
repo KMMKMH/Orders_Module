@@ -8,6 +8,4 @@ async function getCustomer(req: Request, res: Response): Promise<void> {
     return;
 }
 
-export {
-    getCustomer,
-}
+export { getCustomer };

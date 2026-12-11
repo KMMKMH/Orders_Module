@@ -3,8 +3,8 @@ import cors from "cors";
 import express from "express";
 import { env } from "process";
 import { prisma } from "./database/client.ts";
-import productsRouter from "./routes/products.ts";
 import ordersRouter from "./routes/orders.ts";
+import productsRouter from "./routes/products.ts";
 
 const app = express();
 
