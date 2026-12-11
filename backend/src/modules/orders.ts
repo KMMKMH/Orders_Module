@@ -1,8 +1,9 @@
-import { prisma } from "../database/client.ts";
+import { atomic, prisma } from "../database/client.ts";
 import { OrderStatus, type Order } from "../generated/prisma/client.ts";
 import type { OrderCreateInput } from "../generated/prisma/models.ts";
-import type { OrderInputType } from "../types/inputs.ts";
+import type { ConnectIdType, OrderInputType } from "../types/inputs.ts";
 import type { BackendErrorType, BackendSuccessType } from "../types/responseTypes.ts";
+import { createOrderItems } from "./orderItems.ts";
 
 async function findOrderById(id: string): Promise<BackendSuccessType<Order> | BackendErrorType> {
     try {
@@ -47,40 +48,56 @@ async function createOrder(order: OrderInputType): Promise<BackendSuccessType<st
             return response;
         }
 
-        const now = Date.now();
-        const createdAt = new Date(now);
-        // Add 10 minutes to now
-        const expiresAt = new Date(now + 10 * 60 * 1000);
-        const couponConnect = order.couponCode ? { code: order.couponCode } : undefined;
-        const result: OrderCreateInput = {
-            id: order.id,
-            subTotalMinor: order.subTotalMinor,
-            totalMinor: order.totalMinor,
-            currency: order.currency,
-            country: order.country,
-            status: OrderStatus.PENDING,
-            createdAt,
-            expiresAt,
-            customer: {
-                connect: { id: order.customerId }
-            },
-            items: {
-                connect: order.itemsIds
-            },
-            coupon: {
-                connect: couponConnect
+        const transactionResponse = await atomic<BackendSuccessType<string> | BackendErrorType>(async (transactionClient): Promise<BackendSuccessType<string> | BackendErrorType> => {
+            const orserItemsResponse = await createOrderItems(order.items, transactionClient);
+            let connectItemsIds: ConnectIdType[] = [];
+            if (orserItemsResponse.type === "SUCCESS") {
+                connectItemsIds = orserItemsResponse.data;
+            } else {
+                const response: BackendErrorType = {
+                    status: 500,
+                    description: `OrderItems failed to create`,
+                };
+                return response;
             }
-        }
 
-        await prisma.order.create({
-            data: result
+            const now = Date.now();
+            const createdAt = new Date(now);
+            // Add 10 minutes to now
+            const expiresAt = new Date(now + 10 * 60 * 1000);
+            const couponConnect = order.couponCode ? { code: order.couponCode } : undefined;
+            const result: OrderCreateInput = {
+                id: order.id,
+                subTotalMinor: order.subTotalMinor,
+                totalMinor: order.totalMinor,
+                currency: order.currency,
+                country: order.country,
+                status: OrderStatus.PENDING,
+                createdAt,
+                expiresAt,
+                customer: {
+                    connect: { id: order.customerId }
+                },
+                items: {
+                    connect: connectItemsIds
+                },
+                coupon: {
+                    connect: couponConnect
+                }
+            }
+
+            await prisma.order.create({
+                data: result
+            })
+
+            const response: BackendSuccessType<string> = {
+                status: 200,
+                data: order.id,
+            }
+            return response;
         })
 
-        const response: BackendSuccessType<string> = {
-            status: 200,
-            data: order.id,
-        }
-        return response;
+        return transactionResponse;
     } catch (error) {
         console.error(error);
         const response: BackendErrorType = {

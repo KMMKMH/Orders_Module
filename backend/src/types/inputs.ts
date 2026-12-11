@@ -1,6 +1,6 @@
 import type { Currency, Country } from "../generated/prisma/enums.ts";
 
-type ConnectIdType = {
+export type ConnectIdType = {
     id: string
 }
 
@@ -12,5 +12,12 @@ export type OrderInputType = {
     country: Country;
     customerId: string;
     couponCode: string | undefined;
-    itemsIds: ConnectIdType[];
+    items: OrderItemInputType[];
+}
+
+export type OrderItemInputType = {
+    quantity: number;
+    totalMinor: number;
+    orderId: string;
+    productId: string;
 }
