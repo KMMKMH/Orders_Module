@@ -6,14 +6,12 @@ async function findAllProducts(): Promise<BackendSuccess<Product[]> | BackendErr
     try {
         const result = await prisma.product.findMany();
         const response: BackendSuccess<Product[]> = {
-            type: "SUCCESS",
             status: 200,
             data: result,
         }
         return response;
     } catch (error) {
         const response: BackendError = {
-            type: "ERROR",
             status: 500,
             description: "Database Error",
         }
