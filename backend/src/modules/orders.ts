@@ -39,6 +39,33 @@ async function findOrderById(
     }
 }
 
+async function findAllOrdersByCustomer(
+    customerId: string,
+): Promise<BackendSuccessType<Order[]> | BackendErrorType> {
+    try {
+        const result = await prisma.order.findMany({
+            where: {
+                customerId,
+            },
+            orderBy: {
+                createdAt: "desc",
+            },
+        });
+        const response: BackendSuccessType<Order[]> = {
+            status: 200,
+            data: result,
+        };
+        return response;
+    } catch (error) {
+        console.error(error);
+        const response: BackendErrorType = {
+            status: 500,
+            description: "Database Error",
+        };
+        return response;
+    }
+}
+
 async function createOrder(
     order: OrderInputType,
 ): Promise<BackendSuccessType<string> | BackendErrorType> {
@@ -110,4 +137,4 @@ async function createOrder(
     }
 }
 
-export { createOrder, findOrderById };
+export { createOrder, findAllOrdersByCustomer, findOrderById };
