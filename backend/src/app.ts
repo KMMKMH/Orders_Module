@@ -9,6 +9,7 @@ import ordersRouter from "./routes/orders.ts";
 const app = express();
 
 app.use(cors({ origin: env.FRONTEND_ORIGIN }));
+app.use(express.json());
 app.use("/products", productsRouter);
 app.use("/orders", ordersRouter);
 

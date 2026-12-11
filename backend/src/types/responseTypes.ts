@@ -1,9 +1,9 @@
-export type BackendError = {
+export type BackendErrorType = {
     status: number;
     description: string;
 }
 
-export type BackendSuccess<T> = {
+export type BackendSuccessType<T> = {
     status: number;
     data: T;
 }
