@@ -1,25 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Header from './components/Header';
 import Product from './components/Product';
 import './css/Home.css'
-import type { ProductType } from './types/data';
+import { useProducts } from './hooks/useProducts';
 
 function Home() {
-  const base = import.meta.env.VITE_BACKEND_BASE;
-  const [products, setProducts] = useState<ProductType[] | null>(null);
-
-  async function fetchProducts() {
-    const result = await fetch(`${base}/products`);
-
-    if (result.status === 200) {
-      const jsonResponse: ProductType[] = await result.json();
-      console.log(jsonResponse)
-      setProducts(jsonResponse)
-    }
-  }
+  const { loading, products, fetchProducts } = useProducts();
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchProducts()
   }, [])
 
@@ -27,12 +15,13 @@ function Home() {
     <section>
       <Header />
       <section className='home page'>
-        {products ? 
-        <>
-        {products.map((product) => (
-          <Product key={product.id} product={product}/>
-        ))}
-        </> : <></>}
+        {loading && !products ? (<h1>Loading...</h1>) : (<></>)}
+        {products ?
+          <>
+            {products.map((product) => (
+              <Product key={product.id} product={product} />
+            ))}
+          </> : <h1>Empty</h1>}
       </section>
     </section>
   );
