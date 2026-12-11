@@ -1,3 +1,10 @@
+import type { ProductType } from "./data";
+
+export type CartItemType = {
+    quantity: number;
+    product: ProductType;
+}
+
 export type CartType = {
-    [item: string]: number;
+    [item: string]: CartItemType;
 } | null;

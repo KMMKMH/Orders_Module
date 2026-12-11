@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { CartContext } from "../context/CartContext";
+import type { CartItemType, CartType } from "../types/context";
 import type { ProductType } from "../types/data";
-import type { CartType } from "../types/context";
 
 function useCart() {
     const context = useContext(CartContext);
@@ -13,36 +13,55 @@ function useCart() {
 
     function handleAdd(product: ProductType): void {
         setCart((prev) => {
-            const current = prev?.[product.id] ?? 0;
+            let item = prev?.[product.id];
+            if (!item) {
+                item = {
+                    quantity: 0,
+                    product,
+                }
+            }
 
-            if (current === product.inStock) {
+            const currentQuantity = item.quantity;
+            if (!(item.product.allowSellingWhenOutOfStock) && currentQuantity === item.product.inStock) {
                 return prev;
             }
 
-            const next: CartType = { ...prev, [product.id]: current + 1 };
+            const updatedItem: CartItemType = {
+                ...item,
+                quantity: currentQuantity + 1,
+            }
+            const next: CartType = { ...prev, [product.id]: updatedItem };
             return next;
         });
     }
 
-    function handleRemove(product: ProductType): void {
+    function handleRemove(productId: string): void {
         setCart((prev) => {
-            const current = prev?.[product.id] ?? 0;
-            const next: CartType = { ...prev };
-
-            if (current <= 1) {
-                delete next[product.id]
-                return next;   
+            const item = prev?.[productId];
+            if (!item) {
+                return prev;
             }
 
-            next[product.id] = current - 1;
+            const currentQuantity = item.quantity;
+            const next: CartType = { ...prev };
+            if (currentQuantity <= 1) {
+                delete next[productId]
+                return next;
+            }
+
+            const updatedItem: CartItemType = {
+                ...item,
+                quantity: currentQuantity - 1,
+            }
+            next[productId] = updatedItem;
             return next;
         });
     }
 
-    function handleClearItem(product: ProductType): void {
+    function handleClearItem(productId: string): void {
         setCart((prev) => {
             const next: CartType = { ...prev };
-            delete next[product.id]
+            delete next[productId]
             return next;
         });
     }

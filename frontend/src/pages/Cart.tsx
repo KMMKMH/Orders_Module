@@ -1,6 +1,5 @@
 import Header from '../components/Header';
 import "../css/Cart.css"
-import { products } from '../Data/productsData';
 import useCart from '../hooks/useCart';
 
 function Cart() {
@@ -12,7 +11,7 @@ function Cart() {
       <section className='cart page'>
         <section className='details'>
           <h1>Cart</h1>
-          <button onClick={handleClear}>Clear Cart</button>
+          <button className="clear-cart" onClick={handleClear}>Clear Cart</button>
           <table>
             <thead>
               <tr>
@@ -23,18 +22,12 @@ function Cart() {
             </thead>
             {cart ? (
               <tbody>
-                {Object.entries(cart).map(([id, quantity]) => {
-                  const product = products.find((product) => product.id === id);
-
-                  if (!product) {
-                    return (<></>);
-                  }
-
+                {Object.entries(cart).map(([id, item]) => {
                   return (
                     <tr key={id}>
                       <td>{id}</td>
-                      <td>{product.name}</td>
-                      <td><button onClick={() => handleRemove(product)}>-</button> {quantity} <button onClick={() => handleAdd(product)}>+</button> <button onClick={() => handleClearItem(product)}>Remove</button></td>
+                      <td>{item.product.name}</td>
+                      <td><button onClick={() => handleRemove(id)}>-</button> {item.quantity} <button onClick={() => handleAdd(item.product)}>+</button> <button onClick={() => handleClearItem(id)}>Remove</button></td>
                     </tr>
                   );
                 })}
