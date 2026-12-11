@@ -21,7 +21,6 @@ enum Currency {
 enum Category {
   FURNITURE
   ELECTRONICS
-  NULL
 }
 
 enum OrderStatus {
@@ -63,9 +62,8 @@ model DiscountCoupon {
   code               String   @id @unique
   expired            Boolean  @default(false)
   discountPercentage Int
-  category           Category
-  customer           Customer @relation(fields: [customerId], references: [id])
-  customerId         String
+  category           Category?
+  customer           Customer[]
   orders             Order[]
 }
 
@@ -75,7 +73,7 @@ model Product {
   shortDescription           String
   inStock                    Int         @default(0)
   allowSellingWhenOutOfStock Boolean     @default(false)
-  category                   Category    @default(NULL)
+  category                   Category?
   gbpMinor                   Int?
   eurMinor                   Int?
   orderItems                 OrderItem[]

@@ -12,6 +12,7 @@
         "forceConsistentCasingInFileNames": true,
         "allowImportingTsExtensions": true,
         "rewriteRelativeImportExtensions": true,
+        "verbatimModuleSyntax": true
     },
     "include": ["src"]
 }

@@ -1,9 +1,11 @@
 import "dotenv/config";
 import express from "express";
-import { prisma } from "./config/database.ts";
+import { prisma } from "./database/client.ts";
+import productsRoute from "./routes/products.ts";
 
 const app = express();
 
+app.use("/product", productsRoute);
 
 async function main() {
     console.log("Connecting to Database...");
@@ -15,7 +17,7 @@ async function main() {
             process.exit(1);
         }
 
-        console.log("Running on port 3000");
+        console.log(`Running on port ${process.env.PORT}`);
     });
 }
 
