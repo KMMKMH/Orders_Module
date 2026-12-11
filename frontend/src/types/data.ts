@@ -5,10 +5,6 @@ export type ProductType = {
     inStock: number;
     allowSellingWhenOutOfStock: boolean;
     category: "furniture" | "electronics" | null;
-    priceList: PiceListType;
-}
-
-export type PiceListType = {
     gbpMinor?: number;
     eurMinor?: number;
 }
