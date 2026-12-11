@@ -18,6 +18,5 @@ export type OrderInputType = {
 export type OrderItemInputType = {
     quantity: number;
     totalMinor: number;
-    orderId: string;
     productId: string;
 };

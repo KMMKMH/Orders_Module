@@ -1,7 +1,6 @@
 import { atomic, prisma } from "../database/client.ts";
 import { type Order, OrderStatus } from "../generated/prisma/client.ts";
-import type { OrderCreateInput } from "../generated/prisma/models.ts";
-import type { ConnectIdType, OrderInputType } from "../types/inputs.ts";
+import type { OrderInputType } from "../types/inputs.ts";
 import type {
     BackendErrorType,
     BackendSuccessType,
@@ -56,74 +55,41 @@ async function createOrder(
             return response;
         }
 
-        const transactionResponse = await atomic<
-            BackendSuccessType<string> | BackendErrorType
-        >(
-            async (
-                transactionClient,
-            ): Promise<BackendSuccessType<string> | BackendErrorType> => {
-                const orderItemsResponse = await createOrderItems(
-                    order.items,
-                    transactionClient,
-                );
-                let connectItemsIds: ConnectIdType[] = [];
-                if (orderItemsResponse.type === "SUCCESS") {
-                    connectItemsIds = orderItemsResponse.data;
-                } else {
-                    const response: BackendErrorType = {
-                        status: 500,
-                        description: `OrderItems failed to create`,
-                    };
-                    return response;
-                }
-
+        const transactionResponse = await atomic<BackendSuccessType<string>>(
+            async (transactionClient): Promise<BackendSuccessType<string>> => {
                 const now = Date.now();
                 const createdAt = new Date(now);
                 // Add 10 minutes to now
                 const expiresAt = new Date(now + 10 * 60 * 1000);
-                const couponConnect = order.couponCode
-                    ? { code: order.couponCode }
-                    : undefined;
 
-                if (couponConnect) {
-                    const couponResponse = await updateCoupon(
-                        couponConnect.code,
+                await transactionClient.order.create({
+                    data: {
+                        id: order.id,
+                        subTotalMinor: order.subTotalMinor,
+                        totalMinor: order.totalMinor,
+                        currency: order.currency,
+                        country: order.country,
+                        customerId: order.customerId,
+                        couponCode: order.couponCode,
+                        status: OrderStatus.PENDING,
+                        createdAt,
+                        expiresAt,
+                    },
+                });
+
+                if (order.couponCode) {
+                    await updateCoupon(
+                        order.couponCode,
                         order.customerId,
                         transactionClient,
                     );
-
-                    if (couponResponse.type !== "SUCCESS") {
-                        const response: BackendErrorType = {
-                            status: 500,
-                            description: `Coupon failed to update`,
-                        };
-                        return response;
-                    }
                 }
 
-                const result: OrderCreateInput = {
-                    id: order.id,
-                    subTotalMinor: order.subTotalMinor,
-                    totalMinor: order.totalMinor,
-                    currency: order.currency,
-                    country: order.country,
-                    status: OrderStatus.PENDING,
-                    createdAt,
-                    expiresAt,
-                    customer: {
-                        connect: { id: order.customerId },
-                    },
-                    items: {
-                        connect: connectItemsIds,
-                    },
-                    coupon: {
-                        connect: couponConnect,
-                    },
-                };
-
-                await prisma.order.create({
-                    data: result,
-                });
+                await createOrderItems(
+                    order.id,
+                    order.items,
+                    transactionClient,
+                );
 
                 const response: BackendSuccessType<string> = {
                     status: 200,
