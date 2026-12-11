@@ -1,10 +1,13 @@
 import "dotenv/config";
+import cors from "cors";
 import express from "express";
+import { env } from "process";
 import { prisma } from "./database/client.ts";
 import productsRoute from "./routes/products.ts";
 
 const app = express();
 
+app.use(cors({ origin: env.FRONTEND_ORIGIN }));
 app.use("/products", productsRoute);
 
 async function main() {
