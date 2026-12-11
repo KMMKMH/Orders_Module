@@ -6,6 +6,7 @@ import type {
     BackendErrorType,
     BackendSuccessType,
 } from "../types/responseTypes.ts";
+import { updateCoupon } from "./coupons.ts";
 import { createOrderItems } from "./orderItems.ts";
 
 async function findOrderById(
@@ -61,13 +62,13 @@ async function createOrder(
             async (
                 transactionClient,
             ): Promise<BackendSuccessType<string> | BackendErrorType> => {
-                const orserItemsResponse = await createOrderItems(
+                const orderItemsResponse = await createOrderItems(
                     order.items,
                     transactionClient,
                 );
                 let connectItemsIds: ConnectIdType[] = [];
-                if (orserItemsResponse.type === "SUCCESS") {
-                    connectItemsIds = orserItemsResponse.data;
+                if (orderItemsResponse.type === "SUCCESS") {
+                    connectItemsIds = orderItemsResponse.data;
                 } else {
                     const response: BackendErrorType = {
                         status: 500,
@@ -83,6 +84,23 @@ async function createOrder(
                 const couponConnect = order.couponCode
                     ? { code: order.couponCode }
                     : undefined;
+
+                if (couponConnect) {
+                    const couponResponse = await updateCoupon(
+                        couponConnect.code,
+                        order.customerId,
+                        transactionClient,
+                    );
+
+                    if (couponResponse.type !== "SUCCESS") {
+                        const response: BackendErrorType = {
+                            status: 500,
+                            description: `Coupon failed to update`,
+                        };
+                        return response;
+                    }
+                }
+
                 const result: OrderCreateInput = {
                     id: order.id,
                     subTotalMinor: order.subTotalMinor,
