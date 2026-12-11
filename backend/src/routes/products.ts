@@ -2,8 +2,8 @@ import { Router } from "express";
 import { getAllProducts } from "../controllers/products.ts";
 
 
-const route = Router();
+const router = Router();
 
-route.get("/", getAllProducts);
+router.get("/", getAllProducts);
 
-export default route;
+export default router;

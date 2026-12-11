@@ -3,12 +3,14 @@ import cors from "cors";
 import express from "express";
 import { env } from "process";
 import { prisma } from "./database/client.ts";
-import productsRoute from "./routes/products.ts";
+import productsRouter from "./routes/products.ts";
+import ordersRouter from "./routes/orders.ts";
 
 const app = express();
 
 app.use(cors({ origin: env.FRONTEND_ORIGIN }));
-app.use("/products", productsRoute);
+app.use("/products", productsRouter);
+app.use("/orders", ordersRouter);
 
 async function main() {
     console.log("Connecting to Database...");
