@@ -1,6 +1,6 @@
 import type { Currency } from "../generated/prisma/enums.ts";
 import type { TransactionClient } from "../generated/prisma/internal/prismaNamespace.ts";
-import type { OrderItemInputType } from "../types/inputs.ts";
+import type { OrderItemInputType } from "../types/inputTypes.ts";
 import { BackendError } from "../utils/errors.ts";
 
 async function createOrderItems(

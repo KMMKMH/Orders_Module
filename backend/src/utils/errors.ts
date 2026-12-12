@@ -12,3 +12,12 @@ export class PaymentError extends BackendError {
         super(status, message);
     }
 }
+
+export class MailError extends BackendError {
+    public mailId: string;
+
+    constructor(status: number, mailId: string, message: string) {
+        super(status, message);
+        this.mailId = mailId;
+    }
+}

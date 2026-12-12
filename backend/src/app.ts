@@ -36,4 +36,7 @@ async function main() {
     });
 }
 
-main();
+main().catch(async (error) => {
+    await prisma.$disconnect();
+    console.error(error);
+});

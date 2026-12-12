@@ -1,6 +1,6 @@
 import { atomic } from "../database/client.ts";
 import { PaymentStatus } from "../generated/prisma/enums.ts";
-import type { PaymentInputType } from "../types/inputs.ts";
+import type { PaymentInputType } from "../types/inputTypes.ts";
 import type { PaymentSuccessType } from "../types/responseTypes.ts";
 import { PaymentError } from "../utils/errors.ts";
 import { updateCustomerBalance } from "./customers.ts";

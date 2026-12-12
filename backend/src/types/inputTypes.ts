@@ -43,7 +43,7 @@ export type MailItemsType = {
     total: number;
 };
 
-export type MailDataType = {
+export type MailDataInputType = {
     orderId: string;
     userEmail: string;
     currency: Currency;

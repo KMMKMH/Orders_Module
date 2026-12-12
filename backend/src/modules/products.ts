@@ -1,7 +1,7 @@
 import { prisma } from "../database/client.ts";
 import type { Product } from "../generated/prisma/client.ts";
 import type { TransactionClient } from "../generated/prisma/internal/prismaNamespace.ts";
-import type { AdjustmentItemType } from "../types/inputs.ts";
+import type { AdjustmentItemType } from "../types/inputTypes.ts";
 import type { BackendSuccessType } from "../types/responseTypes.ts";
 import { BackendError } from "../utils/errors.ts";
 

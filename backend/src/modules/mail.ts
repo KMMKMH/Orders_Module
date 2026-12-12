@@ -1,9 +1,10 @@
-import { prisma } from "../database/client.ts";
+import { atomic, prisma } from "../database/client.ts";
 import { type Mail, MailStatus } from "../generated/prisma/client.ts";
 import type { TransactionClient } from "../generated/prisma/internal/prismaNamespace.ts";
-import type { MailDataType, MailInputType } from "../types/inputs.ts";
+import type { SentMailDataType } from "../types/dataTypes.ts";
+import type { MailDataInputType, MailInputType } from "../types/inputTypes.ts";
 import type { BackendSuccessType } from "../types/responseTypes.ts";
-import { BackendError } from "../utils/errors.ts";
+import { BackendError, MailError } from "../utils/errors.ts";
 
 async function findMailById(id: string): Promise<BackendSuccessType<Mail>> {
     const result = await prisma.mail.findUnique({
@@ -58,6 +59,75 @@ async function findAllPendingMails(): Promise<BackendSuccessType<Mail[]>> {
     return response;
 }
 
+async function sendMail(
+    id: string,
+    fail: boolean,
+): Promise<BackendSuccessType<SentMailDataType>> {
+    const transactionResponse = await atomic<
+        BackendSuccessType<SentMailDataType>
+    >(
+        async (
+            transactionClient,
+        ): Promise<BackendSuccessType<SentMailDataType>> => {
+            const mail = await transactionClient.mail.update({
+                where: {
+                    id,
+                },
+                data: {
+                    status: fail ? MailStatus.SENT : MailStatus.PENDING,
+                    attempts: {
+                        increment: 1,
+                    },
+                },
+                select: {
+                    attempts: true,
+                    status: true,
+                },
+            });
+
+            const response: BackendSuccessType<SentMailDataType> = {
+                status: 200,
+                data: mail,
+            };
+            return response;
+        },
+    );
+
+    const sentMail = transactionResponse.data;
+    if (sentMail.attempts > 3 && sentMail.status === MailStatus.PENDING) {
+        throw new MailError(
+            500,
+            id,
+            "Retries exhausted. Mail will be set to FAILED",
+        );
+    }
+
+    return transactionResponse;
+}
+
+async function failMail(id: string): Promise<BackendSuccessType<string>> {
+    const transactionResponse = await atomic<BackendSuccessType<string>>(
+        async (transactionClient): Promise<BackendSuccessType<string>> => {
+            await transactionClient.mail.update({
+                where: {
+                    id,
+                },
+                data: {
+                    status: MailStatus.FAILED,
+                },
+            });
+
+            const response: BackendSuccessType<string> = {
+                status: 200,
+                data: id,
+            };
+            return response;
+        },
+    );
+
+    return transactionResponse;
+}
+
 async function createMail(
     mail: MailInputType,
 ): Promise<BackendSuccessType<string>> {
@@ -82,7 +152,7 @@ async function createMailWithPayment(
     });
 }
 
-function generateMailBody(mailData: MailDataType) {
+function generateMailBody(mailData: MailDataInputType) {
     const body = [
         `Order: ${mailData.orderId}`,
         ``,
@@ -110,8 +180,10 @@ function generateMailBody(mailData: MailDataType) {
 export {
     createMail,
     createMailWithPayment,
+    failMail,
     findAllPendingMails,
     findAllSentMailsByCustomer,
     findMailById,
     generateMailBody,
+    sendMail,
 };

@@ -7,13 +7,13 @@ import {
 } from "../generated/prisma/client.ts";
 import type {
     AdjustmentItemType,
-    MailDataType,
+    MailDataInputType,
     MailInputType,
     MailItemsType,
     OrderInputType,
     PaymentDataInputType,
     RefundDataInputType,
-} from "../types/inputs.ts";
+} from "../types/inputTypes.ts";
 import type { BackendSuccessType } from "../types/responseTypes.ts";
 import { BackendError } from "../utils/errors.ts";
 import { connectCoupon, disconnectCoupon } from "./coupons.ts";
@@ -55,6 +55,26 @@ async function findAllOrdersByCustomer(
         },
         orderBy: {
             createdAt: "desc",
+        },
+    });
+
+    const response: BackendSuccessType<Order[]> = {
+        status: 200,
+        data: result,
+    };
+    return response;
+}
+
+async function findOrdersToExpire(
+    now: Date,
+): Promise<BackendSuccessType<Order[]>> {
+    const result = await prisma.order.findMany({
+        where: {
+            status: OrderStatus.PENDING,
+            expiresAt: { lte: now },
+        },
+        orderBy: {
+            expiresAt: "asc",
         },
     });
 
@@ -209,7 +229,7 @@ async function payOrder(
             const vatRate = order.currency === Currency.GBP ? GBP_VAT : EUR_VAT;
             const vat = order.subTotalMinor * vatRate;
             const total = order.subTotalMinor + vat;
-            const mailData: MailDataType = {
+            const mailData: MailDataInputType = {
                 orderId: order.id,
                 userEmail: order.customer.email,
                 currency: order.currency,
@@ -351,7 +371,7 @@ async function cancelOrder(id: string): Promise<BackendSuccessType<null>> {
 async function expireOrder(id: string): Promise<BackendSuccessType<string>> {
     const transactionResponse = await atomic<BackendSuccessType<string>>(
         async (transactionClient): Promise<BackendSuccessType<string>> => {
-            const order = await transactionClient.order.findFirst({
+            const order = await transactionClient.order.findUnique({
                 where: {
                     id,
                     status: OrderStatus.PENDING,
@@ -402,6 +422,7 @@ export {
     expireOrder,
     findAllOrdersByCustomer,
     findOrderById,
+    findOrdersToExpire,
     payOrder,
     refundOrder,
 };
