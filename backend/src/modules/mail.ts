@@ -1,5 +1,5 @@
 import { prisma } from "../database/client.ts";
-import type { Mail } from "../generated/prisma/client.ts";
+import { type Mail, MailStatus } from "../generated/prisma/client.ts";
 import type { MailDataType, MailInputType } from "../types/inputs.ts";
 import type {
     BackendErrorType,
@@ -37,13 +37,14 @@ async function findMailById(
     }
 }
 
-async function findAllMailsByCustomer(
+async function findAllSentMailsByCustomer(
     customerEmail: string,
 ): Promise<BackendSuccessType<Mail[]> | BackendErrorType> {
     try {
         const result = await prisma.mail.findMany({
             where: {
                 customerEmail,
+                status: MailStatus.SENT,
             },
             orderBy: {
                 createdAt: "desc",
@@ -135,7 +136,7 @@ function generateMailBody(mailData: MailDataType) {
 export {
     createMail,
     createMailWithPayment,
-    findAllMailsByCustomer,
+    findAllSentMailsByCustomer as findAllMailsByCustomer,
     findMailById,
     generateMailBody,
 };
