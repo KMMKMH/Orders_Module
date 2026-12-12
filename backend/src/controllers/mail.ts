@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import {
     createMail,
-    findAllMailsByCustomer,
+    findAllSentMailsByCustomer,
     findMailById,
 } from "../modules/mail.ts";
 
@@ -14,7 +14,7 @@ async function getMail(req: Request, res: Response): Promise<void> {
 
 async function getMailsByCustomer(req: Request, res: Response): Promise<void> {
     const email = req.params.customerEmail.toString();
-    const response = await findAllMailsByCustomer(email);
+    const response = await findAllSentMailsByCustomer(email);
     res.status(response.status).json(response);
     return;
 }

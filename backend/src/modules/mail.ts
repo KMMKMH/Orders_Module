@@ -136,7 +136,7 @@ function generateMailBody(mailData: MailDataType) {
 export {
     createMail,
     createMailWithPayment,
-    findAllSentMailsByCustomer as findAllMailsByCustomer,
+    findAllSentMailsByCustomer,
     findMailById,
     generateMailBody,
 };
