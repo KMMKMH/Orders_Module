@@ -1,19 +1,30 @@
+import type { Currency } from "../generated/prisma/enums.ts";
 import type { TransactionClient } from "../generated/prisma/internal/prismaNamespace.ts";
 import type { OrderItemInputType } from "../types/inputs.ts";
+import { BackendError } from "../utils/errors.ts";
 
 async function createOrderItems(
     orderId: string,
     orderItems: OrderItemInputType[],
+    orderCurreny: Currency,
     transactionClient: TransactionClient,
 ): Promise<void> {
     await transactionClient.orderItem.createMany({
-        data: orderItems.map((item) => ({
-            orderId,
-            quantity: item.quantity,
-            quatityBackorder: item.quantityBackordered,
-            totalMinor: item.totalMinor,
-            productId: item.productId,
-        })),
+        data: orderItems.map((item) => {
+            if (item.currency !== orderCurreny) {
+                throw new BackendError(
+                    400,
+                    "Product and order currencies do not match",
+                );
+            }
+            return {
+                orderId,
+                quantity: item.quantity,
+                quatityBackorder: item.quantityBackordered,
+                totalMinor: item.totalMinor,
+                productId: item.productId,
+            };
+        }),
     });
 }
 

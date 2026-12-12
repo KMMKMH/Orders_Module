@@ -98,7 +98,12 @@ async function createOrder(
                 );
             }
 
-            await createOrderItems(order.id, order.items, transactionClient);
+            await createOrderItems(
+                order.id,
+                order.items,
+                order.currency,
+                transactionClient,
+            );
 
             const adjustmentItems: AdjustmentItemType[] = order.items.map(
                 (item) => ({
