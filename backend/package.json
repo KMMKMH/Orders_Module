@@ -4,8 +4,10 @@
   "description": "",
   "type": "module",
   "scripts": {
-    "dev": "node ./src/app.ts",
-    "seed": "node ./src/database/seed.ts",
+    "dev": "concurrently --kill-others-on-fail \"npm:dev:api\" \"npm:dev:worker\"",
+    "dev:api": "tsx ./src/app.ts",
+    "dev:worker":"tsx ./src/workers/index.ts",
+    "seed": "tsx ./src/database/seed.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -25,6 +27,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
+    "concurrently": "^10.1.0",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
