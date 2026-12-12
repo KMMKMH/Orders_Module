@@ -127,7 +127,13 @@ async function createOrder(
                     transactionClient,
                 );
 
-                await updateProductStock(order.items, transactionClient);
+                const adjustmentItems: AdjustmentItemType[] = order.items.map(
+                    (item) => ({
+                        quantity: item.quantity * -1,
+                        productId: item.productId,
+                    }),
+                );
+                await updateProductStock(adjustmentItems, transactionClient);
 
                 const response: BackendSuccessType<string> = {
                     status: 200,
@@ -172,13 +178,7 @@ async function cancelOrder(
 
         const transactionResponse = await atomic<BackendSuccessType<null>>(
             async (transactionClient): Promise<BackendSuccessType<null>> => {
-                const adjustmentItems: AdjustmentItemType[] = order.items.map(
-                    (item) => ({
-                        quantity: item.quantity * -1,
-                        productId: item.productId,
-                    }),
-                );
-                await updateProductStock(adjustmentItems, transactionClient);
+                await updateProductStock(order.items, transactionClient);
 
                 await deletOrderItems(order.id, transactionClient);
 
@@ -213,4 +213,70 @@ async function cancelOrder(
     }
 }
 
-export { cancelOrder, createOrder, findAllOrdersByCustomer, findOrderById };
+async function expireOrder(
+    id: string,
+): Promise<BackendSuccessType<string> | BackendErrorType> {
+    try {
+        const order = await prisma.order.findFirst({
+            where: {
+                id,
+                status: OrderStatus.PENDING,
+            },
+            include: {
+                items: true,
+            },
+        });
+
+        if (!order) {
+            const response: BackendErrorType = {
+                status: 404,
+                description: `Pending order with id: ${id} not found`,
+            };
+            return response;
+        }
+
+        const transactionResponse = await atomic<BackendSuccessType<string>>(
+            async (transactionClient): Promise<BackendSuccessType<string>> => {
+                await updateProductStock(order.items, transactionClient);
+
+                if (order.couponCode) {
+                    await connectCoupon(
+                        order.couponCode,
+                        order.customerId,
+                        transactionClient,
+                    );
+                }
+
+                await transactionClient.order.update({
+                    where: { id: order.id },
+                    data: {
+                        status: OrderStatus.EXPIRED,
+                    },
+                });
+
+                const response: BackendSuccessType<string> = {
+                    status: 200,
+                    data: order.id,
+                };
+                return response;
+            },
+        );
+
+        return transactionResponse;
+    } catch (error) {
+        console.error(error);
+        const response: BackendErrorType = {
+            status: 500,
+            description: "Database Error",
+        };
+        return response;
+    }
+}
+
+export {
+    cancelOrder,
+    createOrder,
+    expireOrder,
+    findAllOrdersByCustomer,
+    findOrderById,
+};
