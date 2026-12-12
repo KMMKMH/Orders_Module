@@ -58,3 +58,12 @@ export type PaymentInputType = {
     customerId: string;
     amount: number;
 };
+
+export type RefundInputType = PaymentInputType;
+
+export type PaymentDataInputType = {
+    orderId: string;
+    fail: boolean;
+};
+
+export type RefundDataInputType = PaymentDataInputType;
