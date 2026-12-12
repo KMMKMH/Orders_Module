@@ -26,3 +26,29 @@ export type AdjustmentItemType = {
     quantity: number;
     productId: string;
 };
+
+export type MailInputType = {
+    id: string;
+    body: string;
+    orderId: string;
+    customerId: string;
+};
+
+export type MailItemsType = {
+    productId: string;
+    name: string;
+    quantity: number;
+    quantityBackordered: number;
+    unitPrice: number;
+    total: number;
+};
+
+export type MailDataType = {
+    orderId: string;
+    userEmail: string;
+    currency: Currency;
+    items: MailItemsType[];
+    subTotal: number;
+    vat: number;
+    total: number;
+};

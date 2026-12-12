@@ -17,4 +17,13 @@ async function createOrderItems(
     });
 }
 
-export { createOrderItems };
+async function deletOrderItems(
+    orderId: string,
+    transactionClient: TransactionClient,
+): Promise<void> {
+    await transactionClient.orderItem.deleteMany({
+        where: { orderId },
+    });
+}
+
+export { createOrderItems, deletOrderItems };

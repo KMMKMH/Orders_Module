@@ -1,12 +1,12 @@
 import { atomic, prisma } from "../database/client.ts";
 import { type Order, OrderStatus } from "../generated/prisma/client.ts";
-import type { OrderInputType } from "../types/inputs.ts";
+import type { AdjustmentItemType, OrderInputType } from "../types/inputs.ts";
 import type {
     BackendErrorType,
     BackendSuccessType,
 } from "../types/responseTypes.ts";
-import { updateCoupon } from "./coupons.ts";
-import { createOrderItems } from "./orderItems.ts";
+import { connectCoupon, disconnectCoupon } from "./coupons.ts";
+import { createOrderItems, deletOrderItems } from "./orderItems.ts";
 import { updateProductStock } from "./products.ts";
 
 async function findOrderById(
@@ -114,7 +114,7 @@ async function createOrder(
                 });
 
                 if (order.couponCode) {
-                    await updateCoupon(
+                    await disconnectCoupon(
                         order.couponCode,
                         order.customerId,
                         transactionClient,
@@ -148,4 +148,69 @@ async function createOrder(
     }
 }
 
-export { createOrder, findAllOrdersByCustomer, findOrderById };
+async function cancelOrder(
+    id: string,
+): Promise<BackendSuccessType<null> | BackendErrorType> {
+    try {
+        const order = await prisma.order.findFirst({
+            where: {
+                id,
+                status: OrderStatus.PENDING,
+            },
+            include: {
+                items: true,
+            },
+        });
+
+        if (!order) {
+            const response: BackendErrorType = {
+                status: 404,
+                description: `Pending order with id: ${id} not found`,
+            };
+            return response;
+        }
+
+        const transactionResponse = await atomic<BackendSuccessType<null>>(
+            async (transactionClient): Promise<BackendSuccessType<null>> => {
+                const adjustmentItems: AdjustmentItemType[] = order.items.map(
+                    (item) => ({
+                        quantity: item.quantity * -1,
+                        productId: item.productId,
+                    }),
+                );
+                await updateProductStock(adjustmentItems, transactionClient);
+
+                await deletOrderItems(order.id, transactionClient);
+
+                if (order.couponCode) {
+                    await connectCoupon(
+                        order.couponCode,
+                        order.customerId,
+                        transactionClient,
+                    );
+                }
+
+                await transactionClient.order.delete({
+                    where: { id: order.id },
+                });
+
+                const response: BackendSuccessType<null> = {
+                    status: 200,
+                    data: null,
+                };
+                return response;
+            },
+        );
+
+        return transactionResponse;
+    } catch (error) {
+        console.error(error);
+        const response: BackendErrorType = {
+            status: 500,
+            description: "Database Error",
+        };
+        return response;
+    }
+}
+
+export { cancelOrder, createOrder, findAllOrdersByCustomer, findOrderById };

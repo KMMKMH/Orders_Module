@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import {
+    cancelOrder,
     createOrder,
     findAllOrdersByCustomer,
     findOrderById,
@@ -25,4 +26,11 @@ async function postOrder(req: Request, res: Response): Promise<void> {
     return;
 }
 
-export { getOrder, getOrdersByCustomer, postOrder };
+async function deleteOrder(req: Request, res: Response): Promise<void> {
+    const id = req.params.id.toString();
+    const response = await cancelOrder(id);
+    res.status(response.status).json(response);
+    return;
+}
+
+export { deleteOrder, getOrder, getOrdersByCustomer, postOrder };

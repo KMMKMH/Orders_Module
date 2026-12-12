@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+    deleteOrder,
     getOrder,
     getOrdersByCustomer,
     postOrder,
@@ -10,5 +11,6 @@ const router = Router();
 router.get("/:id", getOrder);
 router.get("/:customerId", getOrdersByCustomer);
 router.post("/", postOrder);
+router.delete("/:id", deleteOrder);
 
 export default router;

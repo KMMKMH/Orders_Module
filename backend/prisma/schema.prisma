@@ -55,7 +55,6 @@ model Customer {
   abandonedOrdersCount Int              @default(0)
   discountCoupons      DiscountCoupon[]
   orders               Order[]
-  mails                Mail[]
 }
 
 model DiscountCoupon {
@@ -80,20 +79,18 @@ model Product {
 }
 
 model Order {
-  id            String           @id @default(uuid())
-  customer      Customer         @relation(fields: [customerId], references: [id])
+  id            String          @id @default(uuid())
+  customer      Customer        @relation(fields: [customerId], references: [id])
   customerId    String
-  coupon        DiscountCoupon?  @relation(fields: [couponCode], references: [code])
+  coupon        DiscountCoupon? @relation(fields: [couponCode], references: [code])
   couponCode    String?
-  status        OrderStatus      @default(PENDING)
+  status        OrderStatus     @default(PENDING)
   subTotalMinor Int
   totalMinor    Int
   currency      Currency
   country       Country
   items         OrderItem[]
-  mails         Mail[]
-  payments      PaymentService[]
-  createdAt     DateTime         @default(now())
+  createdAt     DateTime        @default(now())
   expiresAt     DateTime
   paidAt        DateTime?
   refundedAt    DateTime?
@@ -111,15 +108,12 @@ model OrderItem {
 }
 
 model Mail {
-  id         String     @id @default(uuid())
-  status     MailStatus @default(PENDING)
-  order      Order      @relation(fields: [orderId], references: [id])
-  orderId    String
-  customer   Customer   @relation(fields: [customerId], references: [id])
-  customerId String
-  body       String     @default("")
-  attempts   Int        @default(0)
-  createdAt  DateTime   @default(now())
+  id            String     @id @default(uuid())
+  status        MailStatus @default(PENDING)
+  customerEmail String
+  body          String     @default("")
+  attempts      Int        @default(0)
+  createdAt     DateTime   @default(now())
 }
 
 model MailSetting {
@@ -130,7 +124,6 @@ model MailSetting {
 model PaymentService {
   id        String        @id @default(uuid())
   status    PaymentStatus @default(PENDING)
-  order     Order         @relation(fields: [orderId], references: [id])
   orderId   String
   createdAt DateTime      @default(now())
 }
