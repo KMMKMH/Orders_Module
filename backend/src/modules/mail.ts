@@ -65,6 +65,33 @@ async function findAllSentMailsByCustomer(
     }
 }
 
+async function findAllPendingMails(): Promise<
+    BackendSuccessType<Mail[]> | BackendErrorType
+> {
+    try {
+        const result = await prisma.mail.findMany({
+            where: {
+                status: MailStatus.PENDING,
+            },
+            orderBy: {
+                createdAt: "asc",
+            },
+        });
+        const response: BackendSuccessType<Mail[]> = {
+            status: 200,
+            data: result,
+        };
+        return response;
+    } catch (error) {
+        console.error(error);
+        const response: BackendErrorType = {
+            status: 500,
+            description: "Database Error",
+        };
+        return response;
+    }
+}
+
 async function createMail(
     mail: MailInputType,
 ): Promise<BackendSuccessType<string> | BackendErrorType> {
@@ -136,6 +163,7 @@ function generateMailBody(mailData: MailDataType) {
 export {
     createMail,
     createMailWithPayment,
+    findAllPendingMails,
     findAllSentMailsByCustomer,
     findMailById,
     generateMailBody,
