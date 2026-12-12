@@ -1,5 +1,5 @@
 import { prisma } from "../database/client.ts";
-import { type Mail, MailStatus } from "../generated/prisma/client.ts";
+import type { Mail } from "../generated/prisma/client.ts";
 import type { MailDataType, MailInputType } from "../types/inputs.ts";
 import type {
     BackendErrorType,
@@ -44,7 +44,6 @@ async function findAllMailsByCustomer(
         const result = await prisma.mail.findMany({
             where: {
                 customerEmail,
-                status: MailStatus.SENT,
             },
             orderBy: {
                 createdAt: "desc",
