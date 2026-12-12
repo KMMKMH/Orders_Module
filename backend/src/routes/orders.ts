@@ -9,7 +9,7 @@ import {
 const router = Router();
 
 router.get("/:id", getOrder);
-router.get("/:customerId", getOrdersByCustomer);
+router.get("/customer/:customerId", getOrdersByCustomer);
 router.post("/", postOrder);
 router.delete("/:id", deleteOrder);
 
