@@ -52,3 +52,9 @@ export type MailDataType = {
     vat: number;
     total: number;
 };
+
+export type PaymentInputType = {
+    orderId: string;
+    customerId: string;
+    amount: number;
+};

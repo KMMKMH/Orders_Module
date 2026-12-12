@@ -33,8 +33,6 @@ enum OrderStatus {
 }
 
 enum PaymentStatus {
-  PENDING
-  FAILED
   PAID
   REFUNDED
 }
@@ -124,7 +122,9 @@ model MailSetting {
 
 model PaymentService {
   id        String        @id @default(uuid())
-  status    PaymentStatus @default(PENDING)
+  status    PaymentStatus
   orderId   String
   createdAt DateTime      @default(now())
+
+  @@unique([orderId, status])
 }

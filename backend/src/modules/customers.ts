@@ -1,5 +1,6 @@
 import { prisma } from "../database/client.ts";
 import type { Customer } from "../generated/prisma/client.ts";
+import type { TransactionClient } from "../generated/prisma/internal/prismaNamespace.ts";
 import type {
     BackendErrorType,
     BackendSuccessType,
@@ -36,4 +37,21 @@ async function findCustomerById(
     }
 }
 
-export { findCustomerById };
+async function updateCustomerBalance(
+    id: string,
+    adjustment: number,
+    transactionClient: TransactionClient,
+) {
+    await transactionClient.customer.update({
+        where: {
+            id,
+        },
+        data: {
+            balanceMinor: {
+                increment: adjustment,
+            },
+        },
+    });
+}
+
+export { findCustomerById, updateCustomerBalance };
