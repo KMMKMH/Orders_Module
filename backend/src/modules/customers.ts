@@ -1,40 +1,25 @@
 import { prisma } from "../database/client.ts";
 import type { Customer } from "../generated/prisma/client.ts";
 import type { TransactionClient } from "../generated/prisma/internal/prismaNamespace.ts";
-import type {
-    BackendErrorType,
-    BackendSuccessType,
-} from "../types/responseTypes.ts";
+import type { BackendSuccessType } from "../types/responseTypes.ts";
+import { BackendError } from "../utils/errors.ts";
 
 async function findCustomerById(
     id: string,
-): Promise<BackendSuccessType<Customer> | BackendErrorType> {
-    try {
-        const result = await prisma.customer.findFirst({
-            where: { id },
-        });
+): Promise<BackendSuccessType<Customer>> {
+    const result = await prisma.customer.findUnique({
+        where: { id },
+    });
 
-        if (!result) {
-            const response: BackendErrorType = {
-                status: 404,
-                description: `Customer with id: ${id} not found`,
-            };
-            return response;
-        }
-
-        const response: BackendSuccessType<Customer> = {
-            status: 200,
-            data: result,
-        };
-        return response;
-    } catch (error) {
-        console.error(error);
-        const response: BackendErrorType = {
-            status: 500,
-            description: "Database Error",
-        };
-        return response;
+    if (!result) {
+        throw new BackendError(404, `Customer with id: ${id} not found`);
     }
+
+    const response: BackendSuccessType<Customer> = {
+        status: 200,
+        data: result,
+    };
+    return response;
 }
 
 async function updateCustomerBalance(

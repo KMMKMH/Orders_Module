@@ -2,29 +2,16 @@ import { prisma } from "../database/client.ts";
 import type { Product } from "../generated/prisma/client.ts";
 import type { TransactionClient } from "../generated/prisma/internal/prismaNamespace.ts";
 import type { AdjustmentItemType } from "../types/inputs.ts";
-import type {
-    BackendErrorType,
-    BackendSuccessType,
-} from "../types/responseTypes.ts";
+import type { BackendSuccessType } from "../types/responseTypes.ts";
+import { BackendError } from "../utils/errors.ts";
 
-async function findAllProducts(): Promise<
-    BackendSuccessType<Product[]> | BackendErrorType
-> {
-    try {
-        const result = await prisma.product.findMany();
-        const response: BackendSuccessType<Product[]> = {
-            status: 200,
-            data: result,
-        };
-        return response;
-    } catch (error) {
-        console.error(error);
-        const response: BackendErrorType = {
-            status: 500,
-            description: "Database Error",
-        };
-        return response;
-    }
+async function findAllProducts(): Promise<BackendSuccessType<Product[]>> {
+    const result = await prisma.product.findMany();
+    const response: BackendSuccessType<Product[]> = {
+        status: 200,
+        data: result,
+    };
+    return response;
 }
 
 async function updateProductStock(
@@ -48,7 +35,7 @@ async function updateProductStock(
         });
 
         if (product.inStock < 0) {
-            throw new Error("Insufficient stock");
+            throw new BackendError(400, "Insufficient stock");
         }
     }
 }

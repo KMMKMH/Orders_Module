@@ -1,136 +1,82 @@
 import { prisma } from "../database/client.ts";
 import { type Mail, MailStatus } from "../generated/prisma/client.ts";
+import type { TransactionClient } from "../generated/prisma/internal/prismaNamespace.ts";
 import type { MailDataType, MailInputType } from "../types/inputs.ts";
-import type {
-    BackendErrorType,
-    BackendSuccessType,
-} from "../types/responseTypes.ts";
+import type { BackendSuccessType } from "../types/responseTypes.ts";
+import { BackendError } from "../utils/errors.ts";
 
-async function findMailById(
-    id: string,
-): Promise<BackendSuccessType<Mail> | BackendErrorType> {
-    try {
-        const result = await prisma.mail.findFirst({
-            where: { id },
-        });
+async function findMailById(id: string): Promise<BackendSuccessType<Mail>> {
+    const result = await prisma.mail.findUnique({
+        where: { id },
+    });
 
-        if (!result) {
-            const response: BackendErrorType = {
-                status: 404,
-                description: `Mail with id: ${id} not found`,
-            };
-            return response;
-        }
-
-        const response: BackendSuccessType<Mail> = {
-            status: 200,
-            data: result,
-        };
-        return response;
-    } catch (error) {
-        console.error(error);
-        const response: BackendErrorType = {
-            status: 500,
-            description: "Database Error",
-        };
-        return response;
+    if (!result) {
+        throw new BackendError(404, `Mail with id: ${id} not found`);
     }
+
+    const response: BackendSuccessType<Mail> = {
+        status: 200,
+        data: result,
+    };
+    return response;
 }
 
 async function findAllSentMailsByCustomer(
     customerEmail: string,
-): Promise<BackendSuccessType<Mail[]> | BackendErrorType> {
-    try {
-        const result = await prisma.mail.findMany({
-            where: {
-                customerEmail,
-                status: MailStatus.SENT,
-            },
-            orderBy: {
-                createdAt: "desc",
-            },
-        });
-        const response: BackendSuccessType<Mail[]> = {
-            status: 200,
-            data: result,
-        };
-        return response;
-    } catch (error) {
-        console.error(error);
-        const response: BackendErrorType = {
-            status: 500,
-            description: "Database Error",
-        };
-        return response;
-    }
+): Promise<BackendSuccessType<Mail[]>> {
+    const result = await prisma.mail.findMany({
+        where: {
+            customerEmail,
+            status: MailStatus.SENT,
+        },
+        orderBy: {
+            createdAt: "desc",
+        },
+    });
+
+    const response: BackendSuccessType<Mail[]> = {
+        status: 200,
+        data: result,
+    };
+    return response;
 }
 
-async function findAllPendingMails(): Promise<
-    BackendSuccessType<Mail[]> | BackendErrorType
-> {
-    try {
-        const result = await prisma.mail.findMany({
-            where: {
-                status: MailStatus.PENDING,
-            },
-            orderBy: {
-                createdAt: "asc",
-            },
-        });
-        const response: BackendSuccessType<Mail[]> = {
-            status: 200,
-            data: result,
-        };
-        return response;
-    } catch (error) {
-        console.error(error);
-        const response: BackendErrorType = {
-            status: 500,
-            description: "Database Error",
-        };
-        return response;
-    }
+async function findAllPendingMails(): Promise<BackendSuccessType<Mail[]>> {
+    const result = await prisma.mail.findMany({
+        where: {
+            status: MailStatus.PENDING,
+        },
+        orderBy: {
+            createdAt: "asc",
+        },
+    });
+
+    const response: BackendSuccessType<Mail[]> = {
+        status: 200,
+        data: result,
+    };
+    return response;
 }
 
 async function createMail(
     mail: MailInputType,
-): Promise<BackendSuccessType<string> | BackendErrorType> {
-    try {
-        const exists = await prisma.mail.findFirst({
-            where: { id: mail.id },
-        });
+): Promise<BackendSuccessType<string>> {
+    await prisma.mail.create({
+        data: mail,
+    });
 
-        if (exists) {
-            const response: BackendErrorType = {
-                status: 409,
-                description: `Mail with id: ${mail.id} already exists`,
-            };
-            return response;
-        }
-
-        await prisma.mail.create({
-            data: mail,
-        });
-
-        const response: BackendSuccessType<string> = {
-            status: 200,
-            data: mail.id,
-        };
-        return response;
-    } catch (error) {
-        console.error(error);
-        const response: BackendErrorType = {
-            status: 500,
-            description: "Database Error",
-        };
-        return response;
-    }
+    const response: BackendSuccessType<string> = {
+        status: 200,
+        data: mail.id,
+    };
+    return response;
 }
 
 async function createMailWithPayment(
     mail: Omit<MailInputType, "id">,
+    transactionClient: TransactionClient,
 ): Promise<void> {
-    await prisma.mail.create({
+    await transactionClient.mail.create({
         data: mail,
     });
 }

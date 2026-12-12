@@ -11,11 +11,6 @@ export type BackendSuccessType<T> = {
 };
 
 export type PaymentSuccessType = {
-    status: 200;
+    status: number;
     id: string;
-};
-
-export type PaymentFailureType = {
-    status: 500 | 409;
-    description: string;
 };

@@ -1,40 +1,18 @@
-import { atomic, prisma } from "../database/client.ts";
+import { atomic } from "../database/client.ts";
 import { PaymentStatus } from "../generated/prisma/enums.ts";
 import type { PaymentInputType } from "../types/inputs.ts";
-import type {
-    BackendErrorType,
-    PaymentFailureType,
-    PaymentSuccessType,
-} from "../types/responseTypes.ts";
+import type { PaymentSuccessType } from "../types/responseTypes.ts";
+import { PaymentError } from "../utils/errors.ts";
 import { updateCustomerBalance } from "./customers.ts";
 
 async function createPayment(
     paymentData: PaymentInputType,
     fail: boolean,
-): Promise<PaymentSuccessType | PaymentFailureType | BackendErrorType> {
+): Promise<PaymentSuccessType> {
     try {
         if (fail) {
-            throw new Error("Simulated failure, no actual errors");
+            throw new PaymentError(500, "Simulated failure, no actual errors");
         }
-
-        const exists = await prisma.paymentService.findFirst({
-            where: {
-                orderId: paymentData.orderId,
-                OR: [
-                    { status: PaymentStatus.PAID },
-                    { status: PaymentStatus.REFUNDED },
-                ],
-            },
-        });
-
-        if (exists) {
-            const response: PaymentFailureType = {
-                status: 409,
-                description: "Payment already done/refunded",
-            };
-            return response;
-        }
-
         const transactionResponse = atomic<PaymentSuccessType>(
             async (transactionClient): Promise<PaymentSuccessType> => {
                 const adjustment = paymentData.amount * -1;
@@ -64,39 +42,18 @@ async function createPayment(
 
         return transactionResponse;
     } catch (error) {
-        console.error(error);
-        const response: PaymentFailureType = {
-            status: 500,
-            description: "Failed to complete transaction",
-        };
-        return response;
+        throw new PaymentError(500, "Failed to complete payment transaction");
     }
 }
 
 async function refundPayment(
     refundData: PaymentInputType,
     fail: boolean,
-): Promise<PaymentSuccessType | PaymentFailureType | BackendErrorType> {
+): Promise<PaymentSuccessType> {
     try {
         if (fail) {
-            throw new Error("Simulated failure, no actual errors");
+            throw new PaymentError(500, "Simulated failure, no actual errors");
         }
-
-        const exists = await prisma.paymentService.findFirst({
-            where: {
-                orderId: refundData.orderId,
-                status: PaymentStatus.REFUNDED,
-            },
-        });
-
-        if (exists) {
-            const response: PaymentFailureType = {
-                status: 409,
-                description: "Refund already done",
-            };
-            return response;
-        }
-
         const transactionResponse = atomic<PaymentSuccessType>(
             async (transactionClient): Promise<PaymentSuccessType> => {
                 await updateCustomerBalance(
@@ -131,12 +88,7 @@ async function refundPayment(
 
         return transactionResponse;
     } catch (error) {
-        console.error(error);
-        const response: PaymentFailureType = {
-            status: 500,
-            description: "Failed to complete transaction",
-        };
-        return response;
+        throw new PaymentError(500, "Failed to complete refund transaction");
     }
 }
 
