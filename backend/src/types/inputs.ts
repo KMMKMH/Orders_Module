@@ -28,7 +28,6 @@ export type AdjustmentItemType = {
 };
 
 export type MailInputType = {
-    id: string;
     body: string;
     orderId: string;
     customerEmail: string;
@@ -38,7 +37,7 @@ export type MailItemsType = {
     productId: string;
     name: string;
     quantity: number;
-    quantityBackordered: number;
+    quantityBackordered: number | null;
     unitPrice: number;
     total: number;
 };

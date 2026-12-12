@@ -61,19 +61,20 @@ async function findAllPendingMails(): Promise<BackendSuccessType<Mail[]>> {
 async function createMail(
     mail: MailInputType,
 ): Promise<BackendSuccessType<string>> {
-    await prisma.mail.create({
+    const createdMail = await prisma.mail.create({
         data: mail,
+        select: { id: true },
     });
 
     const response: BackendSuccessType<string> = {
         status: 200,
-        data: mail.id,
+        data: createdMail.id,
     };
     return response;
 }
 
 async function createMailWithPayment(
-    mail: Omit<MailInputType, "id">,
+    mail: MailInputType,
     transactionClient: TransactionClient,
 ): Promise<void> {
     await transactionClient.mail.create({

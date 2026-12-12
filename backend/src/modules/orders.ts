@@ -1,7 +1,15 @@
+import { EUR_VAT, GBP_VAT } from "../constants/vat.ts";
 import { atomic, prisma } from "../database/client.ts";
-import { type Order, OrderStatus } from "../generated/prisma/client.ts";
+import {
+    Currency,
+    type Order,
+    OrderStatus,
+} from "../generated/prisma/client.ts";
 import type {
     AdjustmentItemType,
+    MailDataType,
+    MailInputType,
+    MailItemsType,
     OrderInputType,
     PaymentDataInputType,
     RefundDataInputType,
@@ -9,6 +17,7 @@ import type {
 import type { BackendSuccessType } from "../types/responseTypes.ts";
 import { BackendError } from "../utils/errors.ts";
 import { connectCoupon, disconnectCoupon } from "./coupons.ts";
+import { createMailWithPayment, generateMailBody } from "./mail.ts";
 import { createOrderItems, deletOrderItems } from "./orderItems.ts";
 import { createPayment, refundPayment } from "./paymentService.ts";
 import { updateProductStock } from "./products.ts";
@@ -120,6 +129,24 @@ async function payOrder(
                     id: paymentData.orderId,
                     status: OrderStatus.PENDING,
                 },
+                include: {
+                    items: {
+                        include: {
+                            product: {
+                                select: {
+                                    name: true,
+                                    gbpMinor: true,
+                                    eurMinor: true,
+                                },
+                            },
+                        },
+                    },
+                    customer: {
+                        select: {
+                            email: true,
+                        },
+                    },
+                },
             });
 
             if (!order) {
@@ -144,6 +171,54 @@ async function payOrder(
                 },
                 paymentData.fail,
             );
+
+            const mailItems: MailItemsType[] = order.items.map((item) => {
+                let unitPrice = 0;
+
+                if (
+                    order.currency === Currency.GBP &&
+                    item.product.gbpMinor !== null
+                ) {
+                    unitPrice = item.product.gbpMinor;
+                } else if (
+                    order.currency === Currency.EUR &&
+                    item.product.eurMinor !== null
+                ) {
+                    unitPrice = item.product.eurMinor;
+                } else {
+                    throw new BackendError(
+                        400,
+                        "Product and order currencies do not match",
+                    );
+                }
+
+                return {
+                    productId: item.productId,
+                    name: item.product.name,
+                    quantity: item.quantity,
+                    quantityBackordered: item.quantityBackordered,
+                    unitPrice,
+                    total: item.totalMinor,
+                };
+            });
+            const vatRate = order.currency === Currency.GBP ? GBP_VAT : EUR_VAT;
+            const vat = order.subTotalMinor * vatRate;
+            const total = order.subTotalMinor + vat;
+            const mailData: MailDataType = {
+                orderId: order.id,
+                userEmail: order.customer.email,
+                currency: order.currency,
+                items: mailItems,
+                subTotal: order.subTotalMinor,
+                vat,
+                total,
+            };
+            const mail: MailInputType = {
+                body: generateMailBody(mailData),
+                orderId: order.id,
+                customerEmail: order.customer.email,
+            };
+            await createMailWithPayment(mail, transactionClient);
 
             await transactionClient.order.update({
                 where: { id: order.id },
