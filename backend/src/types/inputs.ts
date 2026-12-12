@@ -31,7 +31,7 @@ export type MailInputType = {
     id: string;
     body: string;
     orderId: string;
-    customerId: string;
+    customerEmail: string;
 };
 
 export type MailItemsType = {

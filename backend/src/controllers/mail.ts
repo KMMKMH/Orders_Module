@@ -13,8 +13,8 @@ async function getMail(req: Request, res: Response): Promise<void> {
 }
 
 async function getMailsByCustomer(req: Request, res: Response): Promise<void> {
-    const id = req.params.customerId.toString();
-    const response = await findAllMailsByCustomer(id);
+    const email = req.params.customerEmail.toString();
+    const response = await findAllMailsByCustomer(email);
     res.status(response.status).json(response);
     return;
 }

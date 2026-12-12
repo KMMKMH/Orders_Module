@@ -12,11 +12,6 @@ async function findMailById(
     try {
         const result = await prisma.mail.findFirst({
             where: { id },
-            include: {
-                order: {
-                    select: { id: true },
-                },
-            },
         });
 
         if (!result) {
@@ -43,12 +38,12 @@ async function findMailById(
 }
 
 async function findAllMailsByCustomer(
-    customerId: string,
+    customerEmail: string,
 ): Promise<BackendSuccessType<Mail[]> | BackendErrorType> {
     try {
         const result = await prisma.mail.findMany({
             where: {
-                customerId,
+                customerEmail,
             },
             orderBy: {
                 createdAt: "desc",
