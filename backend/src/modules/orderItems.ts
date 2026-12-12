@@ -10,6 +10,7 @@ async function createOrderItems(
         data: orderItems.map((item) => ({
             orderId,
             quantity: item.quantity,
+            quatityBackorder: item.quantityBackordered,
             totalMinor: item.totalMinor,
             productId: item.productId,
         })),

@@ -17,6 +17,12 @@ export type OrderInputType = {
 
 export type OrderItemInputType = {
     quantity: number;
+    quantityBackordered?: number;
     totalMinor: number;
+    productId: string;
+};
+
+export type AdjustmentItemType = {
+    quantity: number;
     productId: string;
 };

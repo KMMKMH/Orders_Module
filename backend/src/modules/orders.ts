@@ -7,6 +7,7 @@ import type {
 } from "../types/responseTypes.ts";
 import { updateCoupon } from "./coupons.ts";
 import { createOrderItems } from "./orderItems.ts";
+import { updateProductStock } from "./products.ts";
 
 async function findOrderById(
     id: string,
@@ -117,6 +118,8 @@ async function createOrder(
                     order.items,
                     transactionClient,
                 );
+
+                await updateProductStock(order.items, transactionClient);
 
                 const response: BackendSuccessType<string> = {
                     status: 200,

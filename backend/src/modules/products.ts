@@ -1,5 +1,7 @@
 import { prisma } from "../database/client.ts";
 import type { Product } from "../generated/prisma/client.ts";
+import type { TransactionClient } from "../generated/prisma/internal/prismaNamespace.ts";
+import type { AdjustmentItemType } from "../types/inputs.ts";
 import type {
     BackendErrorType,
     BackendSuccessType,
@@ -25,4 +27,30 @@ async function findAllProducts(): Promise<
     }
 }
 
-export { findAllProducts };
+async function updateProductStock(
+    adjustmentItems: AdjustmentItemType[],
+    transactionClient: TransactionClient,
+): Promise<void> {
+    for (const item of adjustmentItems) {
+        if (item.quantity === 0) {
+            continue;
+        }
+        const product = await transactionClient.product.update({
+            where: { id: item.productId },
+            data: {
+                inStock: {
+                    increment: item.quantity,
+                },
+            },
+            select: {
+                inStock: true,
+            },
+        });
+
+        if (product.inStock < 0) {
+            throw new Error("Insufficient stock");
+        }
+    }
+}
+
+export { findAllProducts, updateProductStock };
