@@ -49,6 +49,7 @@ model Customer {
   id                   String           @id @default(uuid())
   name                 String
   email                String           @unique
+  balanceMinor         Int              @default(0)
   deliveryCountry      Country
   orderCurrency        Currency
   completedOrdersCount Int              @default(0)
