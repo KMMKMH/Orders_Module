@@ -15,6 +15,14 @@ async function findOrderById(
     try {
         const result = await prisma.order.findFirst({
             where: { id },
+            include: {
+                items: {
+                    include: {
+                        product: true,
+                    },
+                },
+                coupon: true,
+            },
         });
 
         if (!result) {
