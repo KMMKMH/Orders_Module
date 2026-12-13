@@ -20,7 +20,7 @@ async function createOrderItems(
             return {
                 orderId,
                 quantity: item.quantity,
-                quatityBackorder: item.quantityBackordered,
+                quantityBackordered: item.quantityBackordered,
                 totalMinor: item.totalMinor,
                 productId: item.productId,
             };
