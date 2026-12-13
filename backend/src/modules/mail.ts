@@ -81,7 +81,7 @@ async function sendMail(
                     id,
                 },
                 data: {
-                    status: fail ? MailStatus.SENT : MailStatus.PENDING,
+                    status: fail ? MailStatus.PENDING : MailStatus.SENT,
                     attempts: {
                         increment: 1,
                     },
