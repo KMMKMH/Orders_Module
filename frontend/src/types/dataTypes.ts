@@ -41,13 +41,6 @@ export type OrderType = {
 };
 
 export type CustomerByEmailtype = {
-    discountCoupons: {
-        code: string;
-        expired: boolean;
-        discountPercentage: number;
-        category: CategoryEnum | null;
-    }[];
-} & {
     id: string;
     email: string;
     name: string;
@@ -56,6 +49,12 @@ export type CustomerByEmailtype = {
     orderCurrency: CurrencyEnum;
     completedOrdersCount: number;
     abandonedOrdersCount: number;
+    discountCoupons: {
+        code: string;
+        expired: boolean;
+        discountPercentage: number;
+        category: CategoryEnum | null;
+    }[];
 };
 
 export type MailsByCustomerType = {
@@ -77,32 +76,6 @@ export type MailByIdType = {
 };
 
 export type OrderByIdType = {
-    items: ({
-        product: {
-            id: string;
-            name: string;
-            shortDescription: string;
-            inStock: number;
-            allowSellingWhenOutOfStock: boolean;
-            category: CategoryEnum | null;
-            gbpMinor: number | null;
-            eurMinor: number | null;
-        };
-    } & {
-        id: string;
-        totalMinor: number;
-        orderId: string;
-        productId: string;
-        quantity: number;
-        quantityBackordered: number | null;
-    })[];
-    coupon: {
-        category: CategoryEnum | null;
-        code: string;
-        expired: boolean;
-        discountPercentage: number;
-    } | null;
-} & {
     id: string;
     subTotalMinor: number;
     totalMinor: number;
@@ -115,4 +88,30 @@ export type OrderByIdType = {
     expiresAt: Date;
     paidAt: Date | null;
     refundedAt: Date | null;
+    items: OrderByIdItemType[];
+    coupon: {
+        category: CategoryEnum | null;
+        code: string;
+        expired: boolean;
+        discountPercentage: number;
+    } | null;
+};
+
+export type OrderByIdItemType = {
+    id: string;
+    totalMinor: number;
+    orderId: string;
+    productId: string;
+    quantity: number;
+    quantityBackordered: number | null;
+    product: {
+        id: string;
+        name: string;
+        shortDescription: string;
+        inStock: number;
+        allowSellingWhenOutOfStock: boolean;
+        category: CategoryEnum | null;
+        gbpMinor: number | null;
+        eurMinor: number | null;
+    };
 };

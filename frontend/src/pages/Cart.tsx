@@ -34,7 +34,7 @@ function Cart() {
         return Array.from(uniqueCategories);
     }, [cart]);
 
-    async function hanldeGetCustomer(
+    async function handleGetCustomer(
         event: React.SubmitEvent<HTMLFormElement>,
     ) {
         event.preventDefault();
@@ -248,7 +248,7 @@ function Cart() {
                 <section className="panel">
                     <form
                         onSubmit={
-                            customer ? handleCreateOrder : hanldeGetCustomer
+                            customer ? handleCreateOrder : handleGetCustomer
                         }
                     >
                         <label htmlFor="email">Email address</label>

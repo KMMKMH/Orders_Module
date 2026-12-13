@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import "../css/Orders.css";
 import { getCustomer } from "../api/customers";
+import { createMail } from "../api/mail";
 import {
     cancelOrder,
     getOrderById,
@@ -10,11 +11,14 @@ import {
     refundOrder,
 } from "../api/orders";
 import { EUR_VAT, GBP_VAT } from "../constants/vat";
+import { generateMailBody } from "../tools/mail";
 import type {
     CustomerByEmailtype,
+    OrderByIdItemType,
     OrderByIdType,
     OrderType,
 } from "../types/dataTypes";
+import type { MailDataInputType, MailItemsType } from "../types/inputTypes";
 import type { DisplayError } from "../types/responseTypes";
 
 function Orders() {
@@ -22,12 +26,16 @@ function Orders() {
     const [loading, setLoading] = useState<boolean>(false);
     const [orders, setOrders] = useState<OrderType[] | null>(null);
     const [detailsError, setDetailsError] = useState<DisplayError | null>(null);
-    const [actionLoading, setActionLoading] = useState<boolean>(false);
     const [detailsLoading, setDetailsLoading] = useState<boolean>(false);
+    const [actionError, setActionError] = useState<DisplayError | null>(null);
+    const [actionLoading, setActionLoading] = useState<boolean>(false);
     const [customer, setCustomer] = useState<CustomerByEmailtype | null>(null);
     const [order, setOrder] = useState<OrderByIdType | null>(null);
+    const [mailSent, setMailSent] = useState<boolean>(false);
 
-    async function hanldeGetOrdersByEmail(
+    const MESSAGE_TIMEOUT = 3000;
+
+    async function handleGetOrdersByEmail(
         event: React.SubmitEvent<HTMLFormElement>,
     ) {
         event.preventDefault();
@@ -48,6 +56,9 @@ function Orders() {
                 title: `Error status: ${ordersResponse.status}`,
                 description: ordersResponse.description,
             });
+            setTimeout(() => {
+                setError(null);
+            }, MESSAGE_TIMEOUT);
             return;
         }
 
@@ -55,10 +66,10 @@ function Orders() {
         setOrders(ordersResponse.data);
         setLoading(false);
         handleGetOrder(ordersResponse.data[0].id);
-        hanldeGetCustomer(email);
+        handleGetCustomer(email);
     }
 
-    async function hanldeGetCustomer(email: string) {
+    async function handleGetCustomer(email: string) {
         setError(null);
         setLoading(true);
 
@@ -69,6 +80,9 @@ function Orders() {
                 title: `Error status: ${customerResponse.status}`,
                 description: customerResponse.description,
             });
+            setTimeout(() => {
+                setError(null);
+            }, MESSAGE_TIMEOUT);
             return;
         }
 
@@ -91,6 +105,9 @@ function Orders() {
                 title: `Error status: ${orderResponse.status}`,
                 description: orderResponse.description,
             });
+            setTimeout(() => {
+                setDetailsError(null);
+            }, MESSAGE_TIMEOUT);
             return;
         }
 
@@ -98,7 +115,7 @@ function Orders() {
         setDetailsLoading(false);
     }
 
-    async function hanldeCancelOrder(id: string) {
+    async function handleCancelOrder(id: string) {
         if (detailsLoading || actionLoading) {
             return;
         }
@@ -111,16 +128,19 @@ function Orders() {
             return;
         }
 
-        setDetailsError(null);
+        setActionError(null);
         setActionLoading(true);
 
         const orderResponse = await cancelOrder(id);
         if (orderResponse.type === "ERROR") {
             setActionLoading(false);
-            setDetailsError({
+            setActionError({
                 title: `Error status: ${orderResponse.status}`,
                 description: orderResponse.description,
             });
+            setTimeout(() => {
+                setActionError(null);
+            }, MESSAGE_TIMEOUT);
             return;
         }
 
@@ -133,7 +153,7 @@ function Orders() {
         }
     }
 
-    async function hanldePayOrder(id: string) {
+    async function handlePayOrder(id: string) {
         if (detailsLoading || actionLoading) {
             return;
         }
@@ -146,16 +166,19 @@ function Orders() {
 
         const fail = await confirm("Fail payment?");
 
-        setDetailsError(null);
+        setActionError(null);
         setActionLoading(true);
 
         const orderResponse = await payOrder(id, fail);
         if (orderResponse.type === "ERROR") {
             setActionLoading(false);
-            setDetailsError({
+            setActionError({
                 title: `Error status: ${orderResponse.status}`,
                 description: orderResponse.description,
             });
+            setTimeout(() => {
+                setActionError(null);
+            }, MESSAGE_TIMEOUT);
             return;
         }
 
@@ -168,7 +191,7 @@ function Orders() {
         }
     }
 
-    async function hanldeRefundOrder(id: string) {
+    async function handleRefundOrder(id: string) {
         if (detailsLoading || actionLoading) {
             return;
         }
@@ -181,16 +204,19 @@ function Orders() {
 
         const fail = await confirm("Fail refund?");
 
-        setDetailsError(null);
+        setActionError(null);
         setActionLoading(true);
 
         const orderResponse = await refundOrder(id, fail);
         if (orderResponse.type === "ERROR") {
             setActionLoading(false);
-            setDetailsError({
+            setActionError({
                 title: `Error status: ${orderResponse.status}`,
                 description: orderResponse.description,
             });
+            setTimeout(() => {
+                setActionError(null);
+            }, MESSAGE_TIMEOUT);
             return;
         }
 
@@ -201,6 +227,85 @@ function Orders() {
         if (email && submitBtn) {
             submitBtn.click();
         }
+    }
+
+    async function handleResendMail(id: string, items: OrderByIdItemType[]) {
+        if (detailsLoading || actionLoading) {
+            return;
+        }
+
+        setActionError(null);
+        setActionLoading(true);
+
+        if (!customer) {
+            setActionLoading(false);
+            setActionError({
+                title: "Customer",
+                description: "Customer is not found",
+            });
+            setTimeout(() => {
+                setActionError(null);
+            }, MESSAGE_TIMEOUT);
+            return;
+        }
+
+        if (!order) {
+            setActionLoading(false);
+            setActionError({
+                title: "Order",
+                description: "Order is not found",
+            });
+            setTimeout(() => {
+                setActionError(null);
+            }, MESSAGE_TIMEOUT);
+            return;
+        }
+
+        const mailItems: MailItemsType[] = items.map((item) => {
+            const unitPrice =
+                customer.orderCurrency === "EUR"
+                    ? item.product.eurMinor
+                    : item.product.gbpMinor;
+
+            return {
+                productId: item.productId,
+                name: item.product.name,
+                quantity: item.quantity,
+                quantityBackordered: item.quantityBackordered,
+                unitPrice: unitPrice ?? 1,
+                total: item.totalMinor,
+            };
+        });
+        const vat = customer.orderCurrency === "EUR" ? EUR_VAT : GBP_VAT;
+        const mailData: MailDataInputType = {
+            orderId: id,
+            userEmail: customer.email,
+            currency: customer.orderCurrency,
+            items: mailItems,
+            subTotal: order.subTotalMinor,
+            vat: Math.round(order.subTotalMinor * vat),
+            total: order.totalMinor,
+        };
+        const body = generateMailBody(mailData);
+
+        const mailResponse = await createMail(body, customer.email);
+        if (mailResponse.type === "ERROR") {
+            setActionLoading(false);
+            setActionError({
+                title: `Error status: ${mailResponse.status}`,
+                description: mailResponse.description,
+            });
+            setTimeout(() => {
+                setActionError(null);
+            }, MESSAGE_TIMEOUT);
+            return;
+        }
+
+        setActionLoading(false);
+        setMailSent(true);
+        setTimeout(() => {
+            setMailSent(false);
+        }, MESSAGE_TIMEOUT);
     }
 
     useEffect(() => {
@@ -218,7 +323,7 @@ function Orders() {
             <section className="orders page">
                 <section className="panel">
                     <h2>Orders</h2>
-                    <form onSubmit={hanldeGetOrdersByEmail}>
+                    <form onSubmit={handleGetOrdersByEmail}>
                         <label htmlFor="email">Email address</label>
                         <input
                             required
@@ -377,7 +482,7 @@ function Orders() {
                                         <button
                                             type="button"
                                             onClick={() => {
-                                                hanldeCancelOrder(order.id);
+                                                handleCancelOrder(order.id);
                                             }}
                                         >
                                             Cancel Order
@@ -385,7 +490,7 @@ function Orders() {
                                         <button
                                             type="button"
                                             onClick={() => {
-                                                hanldePayOrder(order.id);
+                                                handlePayOrder(order.id);
                                             }}
                                         >
                                             Pay
@@ -396,14 +501,19 @@ function Orders() {
                                     <>
                                         <button
                                             type="button"
-                                            onClick={() => {}}
+                                            onClick={() => {
+                                                handleResendMail(
+                                                    order.id,
+                                                    order.items,
+                                                );
+                                            }}
                                         >
                                             Resend Mail
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => {
-                                                hanldeRefundOrder(order.id);
+                                                handleRefundOrder(order.id);
                                             }}
                                         >
                                             Refund
@@ -411,6 +521,14 @@ function Orders() {
                                     </>
                                 )}
                             </section>
+                            {actionLoading && <h3>Loading...</h3>}
+                            {actionError && (
+                                <h3>
+                                    {actionError.title} |{" "}
+                                    {actionError.description}
+                                </h3>
+                            )}
+                            {mailSent && <h3>Mail sent</h3>}
                         </div>
                     )}
                 </section>
