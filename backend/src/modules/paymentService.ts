@@ -42,6 +42,7 @@ async function createPayment(
 
         return transactionResponse;
     } catch (error) {
+        console.error(error);
         throw new PaymentError(500, "Failed to complete payment transaction");
     }
 }
@@ -88,6 +89,7 @@ async function refundPayment(
 
         return transactionResponse;
     } catch (error) {
+        console.error(error);
         throw new PaymentError(500, "Failed to complete refund transaction");
     }
 }

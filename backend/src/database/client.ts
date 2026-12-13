@@ -28,7 +28,7 @@ export async function atomic<T>(
                 !(error instanceof Prisma.PrismaClientKnownRequestError) ||
                 error.code !== "P2034"
             ) {
-                throw new BackendError(500, "Atomic Transaction Error");
+                throw error;
             }
 
             //Generate a random time interval to prevent another conflict in case of more than 2 connections
