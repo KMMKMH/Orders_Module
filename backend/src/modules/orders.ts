@@ -5,6 +5,7 @@ import {
     type Order,
     OrderStatus,
 } from "../generated/prisma/client.ts";
+import { PrismaClientKnownRequestError } from "../generated/prisma/internal/prismaNamespace.ts";
 import type {
     AdjustmentItemType,
     MailDataInputType,
@@ -158,8 +159,12 @@ async function createOrder(
 async function payOrder(
     paymentData: PaymentDataInputType,
 ): Promise<BackendSuccessType<string>> {
-    const transactionResponse = await atomic<BackendSuccessType<string>>(
-        async (transactionClient): Promise<BackendSuccessType<string>> => {
+    const transactionResponse = await atomic<
+        BackendSuccessType<string> | boolean
+    >(
+        async (
+            transactionClient,
+        ): Promise<BackendSuccessType<string> | boolean> => {
             const order = await transactionClient.order.findUnique({
                 where: {
                     id: paymentData.id,
@@ -201,68 +206,88 @@ async function payOrder(
                 },
             });
 
-            await createPayment(
-                {
+            try {
+                await createPayment(
+                    {
+                        orderId: order.id,
+                        customerId: order.customerId,
+                        amount: order.totalMinor,
+                    },
+                    paymentData.fail,
+                );
+
+                const mailItems: MailItemsType[] = order.items.map((item) => {
+                    let unitPrice = 0;
+
+                    if (
+                        order.currency === Currency.GBP &&
+                        item.product.gbpMinor !== null
+                    ) {
+                        unitPrice = item.product.gbpMinor;
+                    } else if (
+                        order.currency === Currency.EUR &&
+                        item.product.eurMinor !== null
+                    ) {
+                        unitPrice = item.product.eurMinor;
+                    } else {
+                        throw new BackendError(
+                            400,
+                            "Product and order currencies do not match",
+                        );
+                    }
+
+                    return {
+                        productId: item.productId,
+                        name: item.product.name,
+                        quantity: item.quantity,
+                        quantityBackordered: item.quantityBackordered,
+                        unitPrice,
+                        total: item.totalMinor,
+                    };
+                });
+                const vatRate =
+                    order.currency === Currency.GBP ? GBP_VAT : EUR_VAT;
+                const vat = order.subTotalMinor * vatRate;
+                const total = order.subTotalMinor + vat;
+                const mailData: MailDataInputType = {
                     orderId: order.id,
-                    customerId: order.customerId,
-                    amount: order.totalMinor,
-                },
-                paymentData.fail,
-            );
+                    userEmail: order.customer.email,
+                    currency: order.currency,
+                    items: mailItems,
+                    subTotal: order.subTotalMinor,
+                    vat,
+                    total,
+                };
+                const mail: MailInputType = {
+                    body: generateMailBody(mailData),
+                    customerEmail: order.customer.email,
+                };
+                await createMailWithPayment(mail, transactionClient);
 
-            const mailItems: MailItemsType[] = order.items.map((item) => {
-                let unitPrice = 0;
-
+                await transactionClient.order.update({
+                    where: { id: order.id },
+                    data: {
+                        status: OrderStatus.PAID,
+                    },
+                });
+            } catch (error) {
                 if (
-                    order.currency === Currency.GBP &&
-                    item.product.gbpMinor !== null
+                    error instanceof PrismaClientKnownRequestError &&
+                    error.code === "P2002"
                 ) {
-                    unitPrice = item.product.gbpMinor;
-                } else if (
-                    order.currency === Currency.EUR &&
-                    item.product.eurMinor !== null
-                ) {
-                    unitPrice = item.product.eurMinor;
-                } else {
-                    throw new BackendError(
-                        400,
-                        "Product and order currencies do not match",
-                    );
+                    console.error(error);
+                    await transactionClient.order.update({
+                        where: { id: order.id },
+                        data: {
+                            status: OrderStatus.PAID,
+                        },
+                    });
+
+                    return true;
                 }
 
-                return {
-                    productId: item.productId,
-                    name: item.product.name,
-                    quantity: item.quantity,
-                    quantityBackordered: item.quantityBackordered,
-                    unitPrice,
-                    total: item.totalMinor,
-                };
-            });
-            const vatRate = order.currency === Currency.GBP ? GBP_VAT : EUR_VAT;
-            const vat = order.subTotalMinor * vatRate;
-            const total = order.subTotalMinor + vat;
-            const mailData: MailDataInputType = {
-                orderId: order.id,
-                userEmail: order.customer.email,
-                currency: order.currency,
-                items: mailItems,
-                subTotal: order.subTotalMinor,
-                vat,
-                total,
-            };
-            const mail: MailInputType = {
-                body: generateMailBody(mailData),
-                customerEmail: order.customer.email,
-            };
-            await createMailWithPayment(mail, transactionClient);
-
-            await transactionClient.order.update({
-                where: { id: order.id },
-                data: {
-                    status: OrderStatus.PAID,
-                },
-            });
+                throw error;
+            }
 
             const response: BackendSuccessType<string> = {
                 status: 200,
@@ -272,14 +297,21 @@ async function payOrder(
         },
     );
 
+    if (typeof transactionResponse === "boolean")
+        throw new BackendError(400, `Order ${paymentData.id} is already paid`);
+
     return transactionResponse;
 }
 
 async function refundOrder(
     refundData: RefundDataInputType,
 ): Promise<BackendSuccessType<string>> {
-    const transactionResponse = await atomic<BackendSuccessType<string>>(
-        async (transactionClient): Promise<BackendSuccessType<string>> => {
+    const transactionResponse = await atomic<
+        BackendSuccessType<string> | boolean
+    >(
+        async (
+            transactionClient,
+        ): Promise<BackendSuccessType<string> | boolean> => {
             const order = await transactionClient.order.findUnique({
                 where: {
                     id: refundData.id,
@@ -304,25 +336,44 @@ async function refundOrder(
                 },
             });
 
-            await refundPayment(
-                {
-                    orderId: order.id,
-                    customerId: order.customerId,
-                    amount: order.totalMinor,
-                },
-                refundData.fail,
-            );
+            try {
+                await refundPayment(
+                    {
+                        orderId: order.id,
+                        customerId: order.customerId,
+                        amount: order.totalMinor,
+                    },
+                    refundData.fail,
+                );
 
-            await updateProductStock(order.items, transactionClient);
+                await updateProductStock(order.items, transactionClient);
 
-            const now = new Date(Date.now());
-            await transactionClient.order.update({
-                where: { id: order.id },
-                data: {
-                    refundedAt: now,
-                    status: OrderStatus.REFUNDED,
-                },
-            });
+                const now = new Date(Date.now());
+                await transactionClient.order.update({
+                    where: { id: order.id },
+                    data: {
+                        refundedAt: now,
+                        status: OrderStatus.REFUNDED,
+                    },
+                });
+            } catch (error) {
+                if (
+                    error instanceof PrismaClientKnownRequestError &&
+                    error.code === "P2002"
+                ) {
+                    console.error(error);
+                    await transactionClient.order.update({
+                        where: { id: order.id },
+                        data: {
+                            status: OrderStatus.REFUNDED,
+                        },
+                    });
+
+                    return true;
+                }
+
+                throw error;
+            }
 
             const response: BackendSuccessType<string> = {
                 status: 200,
@@ -331,6 +382,13 @@ async function refundOrder(
             return response;
         },
     );
+
+    if (typeof transactionResponse === "boolean") {
+        throw new BackendError(
+            400,
+            `Order ${refundData.id} is already refunded`,
+        );
+    }
 
     return transactionResponse;
 }
