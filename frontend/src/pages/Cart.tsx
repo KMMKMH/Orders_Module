@@ -48,15 +48,6 @@ function Cart() {
         const formData = new FormData(event.currentTarget);
         const email = String(formData.get("email"));
 
-        if (!cart || Object.keys(cart).length === 0) {
-            setError({
-                title: "Form Error",
-                description: "Cart is empty",
-            });
-            setLoading(false);
-            return;
-        }
-
         const customerResponse = await getCustomer(email);
         if (customerResponse.type === "ERROR") {
             setLoading(false);
@@ -67,6 +58,7 @@ function Cart() {
             return;
         }
 
+        localStorage.setItem("customerEmail", email);
         setCustomer(customerResponse.data);
         setLoading(false);
     }
@@ -165,12 +157,17 @@ function Cart() {
         }
 
         handleClear();
-        localStorage.setItem("customerEmail", customer.email);
         navigate(`/orders`);
     }
 
     useEffect(() => {
         setOrderId(crypto.randomUUID());
+        const email = localStorage.getItem("customerEmail");
+        const submitBtn: HTMLButtonElement | null =
+            document.querySelector("#submitBtn");
+        if (email && submitBtn) {
+            submitBtn.click();
+        }
     }, []);
 
     return (
@@ -250,7 +247,6 @@ function Cart() {
                 </section>
                 <section className="panel">
                     <form
-                        action={"/orders"}
                         onSubmit={
                             customer ? handleCreateOrder : hanldeGetCustomer
                         }
@@ -301,12 +297,12 @@ function Cart() {
                                             );
                                         }
 
-                                        return <></>;
+                                        return false;
                                     })}
                                 </select>
                             </>
                         )}
-                        <button type="submit">
+                        <button id="submitBtn" type="submit">
                             {customer ? "Create Order" : "Submit Email"}
                         </button>
                         {loading && <h3>Loading...</h3>}

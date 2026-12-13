@@ -16,3 +16,55 @@
     flex: 1;
     gap: 10px;
 }
+
+.orders .panel form {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.orders .panel .balance {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.orders .panel .spacer {
+    border: 2px solid black;
+}
+
+.orders .order h3, .orders .order h4 {
+    text-align: left;
+    margin: 10px 0px;
+}
+
+.orders table {
+    margin-top: 20px;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.orders th, td {
+    overflow-wrap: break-word;
+    text-align: center;
+    border: 1px solid black;
+    padding: 5px 5px;
+}
+
+.orders .clear-cart {
+    width: 100%;
+    max-width: 100px;
+    align-self: center;
+}
+
+.orders .order-actions {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    gap: 10px;
+}
+
+.orders .order-actions button {
+    font-size: medium;
+}
