@@ -63,6 +63,7 @@ async function findAllOrdersByCustomer(
         orderBy: {
             createdAt: "desc",
         },
+        take: 10,
     });
 
     const response: BackendSuccessType<Order[]> = {

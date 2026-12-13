@@ -39,6 +39,7 @@ async function findAllSentMailsByCustomer(
         orderBy: {
             createdAt: "desc",
         },
+        take: 10,
     });
 
     const response: BackendSuccessType<MailsByCustomerType> = {
