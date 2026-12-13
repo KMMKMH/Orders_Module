@@ -18,7 +18,7 @@ app.use("/products", productsRouter);
 app.use("/orders", ordersRouter);
 app.use("/customers", customersRouter);
 app.use("/mails", mailsRouter);
-app.use("/mailSetting", mailSettingRouter);
+app.use("/mail-setting", mailSettingRouter);
 
 app.use(errorMiddleware);
 
