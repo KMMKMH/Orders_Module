@@ -191,9 +191,11 @@ async function payOrder(
                 );
             }
 
+            const now = new Date(Date.now());
             await transactionClient.order.update({
                 where: { id: order.id },
                 data: {
+                    paidAt: now,
                     status: OrderStatus.PAYING,
                 },
             });
@@ -313,9 +315,11 @@ async function refundOrder(
 
             await updateProductStock(order.items, transactionClient);
 
+            const now = new Date(Date.now());
             await transactionClient.order.update({
                 where: { id: order.id },
                 data: {
+                    refundedAt: now,
                     status: OrderStatus.REFUNDED,
                 },
             });
