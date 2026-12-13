@@ -105,6 +105,14 @@ async function main() {
         },
     ];
     try {
+        const count = await prisma.product.count({
+            where: {},
+        });
+
+        if (count && count >= 8) {
+            throw new Error("Products already exist");
+        }
+
         await prisma.product.createMany({
             data: products,
         });
