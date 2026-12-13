@@ -1,13 +1,16 @@
 import { useState } from "react";
 import type { ProductType } from "../types/data";
-import type { BackendError, BackendSuccess, DisplayError } from "../types/responseTypes";
+import type {
+    BackendError,
+    BackendSuccess,
+    DisplayError,
+} from "../types/responseTypes";
 
 function useProducts() {
     const base = import.meta.env.VITE_BACKEND_BASE;
     const [products, setProducts] = useState<ProductType[] | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<DisplayError | null>(null);
-
 
     async function fetchProducts(): Promise<void> {
         setError(null);
@@ -16,13 +19,14 @@ function useProducts() {
             const result = await fetch(`${base}/products`);
 
             if (result.status === 200) {
-                const jsonResponse: BackendSuccess<ProductType[]> = await result.json();
+                const jsonResponse: BackendSuccess<ProductType[]> =
+                    await result.json();
                 setProducts(jsonResponse.data);
             } else {
                 const jsonResponse: BackendError = await result.json();
                 setError({
                     title: `Backend Error, status: ${jsonResponse.status}`,
-                    description: jsonResponse.description
+                    description: jsonResponse.description,
                 });
             }
         } catch (error) {
@@ -30,8 +34,9 @@ function useProducts() {
 
             setError({
                 title: "Connection Error",
-                description: "Failed to connect to the backend. Please check the console for the error",
-            })
+                description:
+                    "Failed to connect to the backend. Please check the console for the error",
+            });
         } finally {
             setLoading(false);
         }
@@ -42,9 +47,7 @@ function useProducts() {
         loading,
         products,
         fetchProducts,
-    }
+    };
 }
 
-export {
-    useProducts
-}
+export default useProducts;

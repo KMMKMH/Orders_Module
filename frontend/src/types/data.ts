@@ -1,36 +1,42 @@
-type Country = "GB" | "IE";
+export type CountryEnum = "GB" | "IE";
 
-type Currency = "GBP" | "EUR";
+export type CurrencyEnum = "GBP" | "EUR";
 
-type Category = "FURNITURE" | "ELECTRONICS";
+export type CategoryEnum = "FURNITURE" | "ELECTRONICS";
 
-type OrderStatus = "PENDING" | "EXPIRED" | "PAYING" | "PAID" | "REFUNDING" | "REFUNDED";
+export type OrderStatusEnum =
+    | "PENDING"
+    | "EXPIRED"
+    | "PAYING"
+    | "PAID"
+    | "REFUNDING"
+    | "REFUNDED";
 
-type PaymentStatus = "PENDING" | "FAILED" | "PAID" | "REFUNDED";
+export type PaymentStatusEnum = "PENDING" | "FAILED" | "PAID" | "REFUNDED";
 
-type MailStatus = "PENDING" | "FAILED" | "SENT";
+export type MailStatusEnum = "PENDING" | "FAILED" | "SENT";
 
 export type CustomerType = {
     id: string;
     name: string;
     email: string;
-    deliveryCountry: Country;
-    orderCurrency: Currency;
+    deliveryCountry: CountryEnum;
+    orderCurrency: CurrencyEnum;
     completedOrdersCount: number;
     abandonedOrdersCount: number;
     discountCoupons: DiscountCouponType[] | undefined;
     orders: OrderType[] | undefined;
     mails: MailType[] | undefined;
-}
+};
 
 export type DiscountCouponType = {
     code: string;
     expired: boolean;
-    discountPercentage: number,
-    category: Category;
+    discountPercentage: number;
+    category: CategoryEnum;
     customers: CustomerType[] | undefined;
     orders: OrderType[] | undefined;
-}
+};
 
 export type ProductType = {
     id: string;
@@ -38,10 +44,10 @@ export type ProductType = {
     shortDescription: string;
     inStock: number;
     allowSellingWhenOutOfStock: boolean;
-    category: Category;
+    category: CategoryEnum;
     gbpMinor?: number;
     eurMinor?: number;
-}
+};
 
 export type OrderType = {
     id: string;
@@ -49,11 +55,11 @@ export type OrderType = {
     customerId: string;
     coupon: DiscountCouponType | undefined;
     couponCode: string;
-    status: OrderStatus;
+    status: OrderStatusEnum;
     subTotalMinor: number;
     totalMinor: number;
-    currency: Currency;
-    country: Country;
+    currency: CurrencyEnum;
+    country: CountryEnum;
     items: OrderItemType[] | undefined;
     mails: MailType[] | undefined;
     payments: PaymentServiceType[] | undefined;
@@ -61,7 +67,7 @@ export type OrderType = {
     expiresAt: Date;
     paidAt: Date | null;
     refundedAt: Date | null;
-}
+};
 
 type OrderItemType = {
     id: string;
@@ -71,11 +77,11 @@ type OrderItemType = {
     productId: string;
     quantity: number;
     totalMinor: number;
-}
+};
 
 export type MailType = {
     id: string;
-    status: MailStatus;
+    status: MailStatusEnum;
     order: OrderType | undefined;
     orderId: string;
     customer: CustomerType | undefined;
@@ -83,17 +89,17 @@ export type MailType = {
     body: string;
     attempts: number;
     createdAt: Date;
-}
+};
 
 export type MailSettingType = {
     id: number;
     fail: boolean;
-}
+};
 
 export type PaymentServiceType = {
     id: string;
-    status: PaymentStatus;
+    status: PaymentStatusEnum;
     order: OrderType | undefined;
     orderId: string;
     createdAt: Date;
-}
+};

@@ -9,7 +9,7 @@ function useCart() {
         throw new Error("Cart context is undefined");
     }
 
-    const {cart, setCart} = context;
+    const { cart, setCart } = context;
 
     function handleAdd(product: ProductType): void {
         setCart((prev) => {
@@ -18,18 +18,21 @@ function useCart() {
                 item = {
                     quantity: 0,
                     product,
-                }
+                };
             }
 
             const currentQuantity = item.quantity;
-            if (!(item.product.allowSellingWhenOutOfStock) && currentQuantity === item.product.inStock) {
+            if (
+                !item.product.allowSellingWhenOutOfStock &&
+                currentQuantity === item.product.inStock
+            ) {
                 return prev;
             }
 
             const updatedItem: CartItemType = {
                 ...item,
                 quantity: currentQuantity + 1,
-            }
+            };
             const next: CartType = { ...prev, [product.id]: updatedItem };
             return next;
         });
@@ -45,14 +48,14 @@ function useCart() {
             const currentQuantity = item.quantity;
             const next: CartType = { ...prev };
             if (currentQuantity <= 1) {
-                delete next[productId]
+                delete next[productId];
                 return next;
             }
 
             const updatedItem: CartItemType = {
                 ...item,
                 quantity: currentQuantity - 1,
-            }
+            };
             next[productId] = updatedItem;
             return next;
         });
@@ -61,7 +64,7 @@ function useCart() {
     function handleClearItem(productId: string): void {
         setCart((prev) => {
             const next: CartType = { ...prev };
-            delete next[productId]
+            delete next[productId];
             return next;
         });
     }
