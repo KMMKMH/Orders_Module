@@ -24,17 +24,19 @@ async function main() {
             orderCurrency: Currency.EUR,
         },
     ];
-    for (const customer of customers) {
-        await prisma.customer.upsert({
-            where: { email: customer.email },
-            create: customer,
-            update: {},
+
+    let customerIds: { id: string }[] = [];
+    try {
+        customerIds = await prisma.customer.createManyAndReturn({
+            data: customers,
+            select: {
+                id: true,
+            },
         });
-    }
+    } catch (error) {}
 
     const products: ProductCreateInput[] = [
         {
-            id: "chair",
             name: "Office chair",
             shortDescription: "Adjustable fabric office chair.",
             category: Category.FURNITURE,
@@ -43,7 +45,6 @@ async function main() {
             eurMinor: 14999,
         },
         {
-            id: "desk",
             name: "Writing desk",
             shortDescription: "Compact wooden work surface.",
             category: Category.FURNITURE,
@@ -52,7 +53,6 @@ async function main() {
             eurMinor: 18500,
         },
         {
-            id: "monitor",
             name: "24-inch monitor",
             shortDescription: "Full HD desktop display.",
             category: Category.ELECTRONICS,
@@ -61,7 +61,6 @@ async function main() {
             eurMinor: 13999,
         },
         {
-            id: "keyboard",
             name: "Wireless keyboard",
             shortDescription: "One remaining unit for stock testing.",
             category: Category.ELECTRONICS,
@@ -70,7 +69,6 @@ async function main() {
             eurMinor: 3999,
         },
         {
-            id: "headphones",
             name: "Headphones",
             shortDescription: "Backorders accepted.",
             category: Category.ELECTRONICS,
@@ -80,7 +78,6 @@ async function main() {
             eurMinor: 5999,
         },
         {
-            id: "notebook",
             name: "Notebook",
             shortDescription: "Uncategorised everyday stationery.",
             category: null,
@@ -89,7 +86,6 @@ async function main() {
             eurMinor: 599,
         },
         {
-            id: "lamp",
             name: "Desk lamp",
             shortDescription: "Currently only priced in GBP.",
             category: Category.ELECTRONICS,
@@ -98,7 +94,6 @@ async function main() {
             eurMinor: null,
         },
         {
-            id: "shelf",
             name: "Wall shelf",
             shortDescription: "Currently unavailable.",
             category: Category.FURNITURE,
@@ -107,42 +102,45 @@ async function main() {
             eurMinor: 3499,
         },
     ];
-    for (const product of products) {
-        await prisma.product.upsert({
-            where: { id: product.id },
-            create: product,
-            update: {},
+    try {
+        await prisma.product.createMany({
+            data: products,
         });
-    }
+    } catch (error) {}
 
     const coupons: DiscountCouponCreateInput[] = [
-        { code: "WELCOME10", discountPercentage: 10, category: null },
+        {
+            code: "WELCOME10",
+            discountPercentage: 10,
+            category: null,
+            customers: { connect: customerIds },
+        },
         {
             code: "TECH15",
             discountPercentage: 15,
             category: Category.ELECTRONICS,
+            customers: { connect: customerIds },
         },
         {
             code: "HOME20",
             discountPercentage: 20,
             category: Category.FURNITURE,
+            customers: { connect: customerIds },
         },
         {
             code: "OLD25",
             discountPercentage: 25,
             category: null,
             expired: true,
+            customers: { connect: customerIds },
         },
     ];
 
-    const customerIds = customers.map((customer) => ({ id: customer.id }));
-    for (const coupon of coupons) {
-        await prisma.discountCoupon.upsert({
-            where: { code: coupon.code },
-            create: { ...coupon, customers: { connect: customerIds } },
-            update: {},
+    try {
+        await prisma.discountCoupon.createMany({
+            data: coupons,
         });
-    }
+    } catch (error) {}
 
     await prisma.mailSetting.upsert({
         where: { id: 1 },
