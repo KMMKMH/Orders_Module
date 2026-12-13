@@ -162,7 +162,7 @@ async function payOrder(
         async (transactionClient): Promise<BackendSuccessType<string>> => {
             const order = await transactionClient.order.findUnique({
                 where: {
-                    id: paymentData.orderId,
+                    id: paymentData.id,
                     status: OrderStatus.PENDING,
                 },
                 include: {
@@ -188,7 +188,7 @@ async function payOrder(
             if (!order) {
                 throw new BackendError(
                     404,
-                    `Order ${paymentData.orderId} cannot be paid`,
+                    `Order ${paymentData.id} cannot be paid`,
                 );
             }
 
@@ -283,7 +283,7 @@ async function refundOrder(
         async (transactionClient): Promise<BackendSuccessType<string>> => {
             const order = await transactionClient.order.findUnique({
                 where: {
-                    id: refundData.orderId,
+                    id: refundData.id,
                     status: OrderStatus.PAID,
                 },
                 include: {
@@ -294,7 +294,7 @@ async function refundOrder(
             if (!order) {
                 throw new BackendError(
                     404,
-                    `Order ${refundData.orderId} cannot be refunded`,
+                    `Order ${refundData.id} cannot be refunded`,
                 );
             }
 

@@ -67,7 +67,7 @@ export const postOrderRules = [
 ];
 
 export const paymentOrderRules = [
-    body("orderId")
+    body("id")
         .isString()
         .notEmpty()
         .isUUID()
