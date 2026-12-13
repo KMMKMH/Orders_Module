@@ -1,6 +1,6 @@
 import "../css/Product.css";
 import useCart from "../hooks/useCart";
-import type { ProductType } from "../types/data";
+import type { ProductType } from "../types/dataTypes";
 
 type ProductComponentType = {
     product: ProductType;

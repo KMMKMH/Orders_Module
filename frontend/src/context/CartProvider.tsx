@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CartType } from "../types/context";
+import type { CartType } from "../types/contextTypes";
 import { CartContext } from "./CartContext";
 
 type CartProviderType = {

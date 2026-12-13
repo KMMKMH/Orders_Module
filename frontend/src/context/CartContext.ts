@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { CartType } from "../types/context";
+import type { CartType } from "../types/contextTypes";
 
 export type CartContextType = {
     cart: CartType;

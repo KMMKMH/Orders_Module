@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { CartContext } from "../context/CartContext";
-import type { CartItemType, CartType } from "../types/context";
-import type { ProductType } from "../types/data";
+import type { CartItemType, CartType } from "../types/contextTypes";
+import type { ProductType } from "../types/dataTypes";
 
 function useCart() {
     const context = useContext(CartContext);

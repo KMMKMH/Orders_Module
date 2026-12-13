@@ -1,4 +1,4 @@
-import type { ProductType } from "./data";
+import type { ProductType } from "./dataTypes";
 
 export type CartItemType = {
     quantity: number;
