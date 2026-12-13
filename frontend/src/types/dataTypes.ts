@@ -64,7 +64,7 @@ export type MailsByCustomerType = {
     status: MailStatusEnum;
     attempts: number;
     createdAt: Date;
-}[];
+};
 
 export type MailByIdType = {
     id: string;

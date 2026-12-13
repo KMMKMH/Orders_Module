@@ -11,13 +11,13 @@ export function generateMailBody(mailData: MailDataInputType) {
         `id : itemName : quantity (n backordered) : unitPrice (${mailData.currency}) : subTotal`,
         `${mailData.items
             .map((item) => {
-                return `${item.productId} : ${item.name} : ${item.quantity}${item.quantityBackordered ? ` (${item.quantityBackordered} backordered)` : ``} : ${item.unitPrice} : ${item.total}`;
+                return `${item.productId} : ${item.name} : ${item.quantity}${item.quantityBackordered ? ` (${item.quantityBackordered} backordered)` : ``} : ${item.unitPrice / 100} : ${item.total / 100}`;
             })
             .join("\n")}`,
         ``,
-        `SubTotal: ${mailData.subTotal}`,
-        `VAT: ${mailData.vat}`,
-        `Total (VAT): ${mailData.total}`,
+        `SubTotal: ${mailData.subTotal / 100}`,
+        `VAT: ${mailData.vat / 100}`,
+        `Total (VAT): ${mailData.total / 100}`,
         ``,
         `Thank you for your purchase!`,
     ];

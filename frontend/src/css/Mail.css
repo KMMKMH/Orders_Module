@@ -16,3 +16,22 @@
     flex: 1;
     gap: 10px;
 }
+
+.mail .panel form {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.mail .panel .spacer {
+    border: 2px solid black;
+}
+
+.mail .message h3, .mail .message h4 {
+    text-align: left;
+    margin: 10px 0px;
+}
+
+.mail .details .line {
+    margin: 5px 0px;
+}
