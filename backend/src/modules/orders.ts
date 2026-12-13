@@ -130,6 +130,9 @@ async function createOrder(
             const adjustmentItems: AdjustmentItemType[] = order.items.map(
                 (item) => ({
                     quantity: item.quantity * -1,
+                    quantityBackordered: item.quantityBackordered
+                        ? item.quantityBackordered * -1
+                        : null,
                     productId: item.productId,
                 }),
             );

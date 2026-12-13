@@ -19,14 +19,16 @@ async function updateProductStock(
     transactionClient: TransactionClient,
 ): Promise<void> {
     for (const item of adjustmentItems) {
-        if (item.quantity === 0) {
+        const quantityFromStock =
+            item.quantity - (item.quantityBackordered ?? 0);
+        if (quantityFromStock === 0) {
             continue;
         }
         const product = await transactionClient.product.update({
             where: { id: item.productId },
             data: {
                 inStock: {
-                    increment: item.quantity,
+                    increment: quantityFromStock,
                 },
             },
             select: {
