@@ -13,7 +13,10 @@ function Product({ product }: ProductComponentType) {
         <div className="product">
             <h3>{product.name}</h3>
             <h5>{product.shortDescription}</h5>
-            <h5>Stock: {product.inStock}</h5>
+            <h5>
+                Stock: {product.inStock}
+                {product.allowSellingWhenOutOfStock ? ` | Backorders` : ""}
+            </h5>
             <h5>
                 {product.eurMinor ? `EUR: ${product.eurMinor / 100} | ` : ""}
                 {product.gbpMinor ? `GBP: ${product.gbpMinor / 100}` : ""}

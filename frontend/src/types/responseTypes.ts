@@ -8,6 +8,18 @@ export type BackendSuccess<T> = {
     data: T;
 };
 
+export type FetchError = {
+    type: "ERROR";
+    status: number;
+    description: string;
+};
+
+export type FetchSuccess<T> = {
+    type: "SUCCESS";
+    status: number;
+    data: T;
+};
+
 export type DisplayError = {
     title: string;
     description: string;

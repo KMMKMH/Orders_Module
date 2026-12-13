@@ -1,6 +1,4 @@
-export type CountryEnum = "GB" | "IE";
-
-export type CurrencyEnum = "GBP" | "EUR";
+import type { CountryEnum, CurrencyEnum } from "./dataTypes";
 
 export type ConnectIdType = {
     id: string;
