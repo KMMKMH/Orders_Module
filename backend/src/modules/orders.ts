@@ -253,7 +253,6 @@ async function payOrder(
             };
             const mail: MailInputType = {
                 body: generateMailBody(mailData),
-                orderId: order.id,
                 customerEmail: order.customer.email,
             };
             await createMailWithPayment(mail, transactionClient);

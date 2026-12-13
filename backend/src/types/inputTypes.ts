@@ -31,7 +31,6 @@ export type AdjustmentItemType = {
 
 export type MailInputType = {
     body: string;
-    orderId: string;
     customerEmail: string;
 };
 
