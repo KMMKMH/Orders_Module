@@ -12,31 +12,7 @@ export type OrderStatusEnum =
     | "REFUNDING"
     | "REFUNDED";
 
-export type PaymentStatusEnum = "PENDING" | "FAILED" | "PAID" | "REFUNDED";
-
 export type MailStatusEnum = "PENDING" | "FAILED" | "SENT";
-
-export type CustomerType = {
-    id: string;
-    name: string;
-    email: string;
-    deliveryCountry: CountryEnum;
-    orderCurrency: CurrencyEnum;
-    completedOrdersCount: number;
-    abandonedOrdersCount: number;
-    discountCoupons: DiscountCouponType[] | undefined;
-    orders: OrderType[] | undefined;
-    mails: MailType[] | undefined;
-};
-
-export type DiscountCouponType = {
-    code: string;
-    expired: boolean;
-    discountPercentage: number;
-    category: CategoryEnum;
-    customers: CustomerType[] | undefined;
-    orders: OrderType[] | undefined;
-};
 
 export type ProductType = {
     id: string;
@@ -44,62 +20,99 @@ export type ProductType = {
     shortDescription: string;
     inStock: number;
     allowSellingWhenOutOfStock: boolean;
-    category: CategoryEnum;
-    gbpMinor?: number;
-    eurMinor?: number;
+    category: CategoryEnum | null;
+    gbpMinor: number | null;
+    eurMinor: number | null;
 };
 
 export type OrderType = {
     id: string;
-    customer: CustomerType | undefined;
     customerId: string;
-    coupon: DiscountCouponType | undefined;
-    couponCode: string;
+    couponCode: string | null;
     status: OrderStatusEnum;
     subTotalMinor: number;
     totalMinor: number;
     currency: CurrencyEnum;
     country: CountryEnum;
-    items: OrderItemType[] | undefined;
-    mails: MailType[] | undefined;
-    payments: PaymentServiceType[] | undefined;
     createdAt: Date;
     expiresAt: Date;
     paidAt: Date | null;
     refundedAt: Date | null;
 };
 
-type OrderItemType = {
+export type CustomerByEmailtype = {
+    discountCoupons: {
+        code: string;
+        expired: boolean;
+        discountPercentage: number;
+        category: CategoryEnum | null;
+    }[];
+} & {
     id: string;
-    order: OrderType | undefined;
-    orderId: string;
-    product: ProductType | undefined;
-    productId: string;
-    quantity: number;
-    totalMinor: number;
+    email: string;
+    name: string;
+    balanceMinor: number;
+    deliveryCountry: CountryEnum;
+    orderCurrency: CurrencyEnum;
+    completedOrdersCount: number;
+    abandonedOrdersCount: number;
 };
 
-export type MailType = {
+export type MailsByCustomerType = {
+    id: string;
+    customerEmail: string;
+    body: string;
+    status: MailStatusEnum;
+    attempts: number;
+    createdAt: Date;
+}[];
+
+export type MailByIdType = {
     id: string;
     status: MailStatusEnum;
-    order: OrderType | undefined;
-    orderId: string;
-    customer: CustomerType | undefined;
-    customerId: string;
+    customerEmail: string;
     body: string;
     attempts: number;
     createdAt: Date;
 };
 
-export type MailSettingType = {
-    id: number;
-    fail: boolean;
-};
-
-export type PaymentServiceType = {
+export type OrderByIdType = {
+    items: ({
+        product: {
+            id: string;
+            name: string;
+            shortDescription: string;
+            inStock: number;
+            allowSellingWhenOutOfStock: boolean;
+            category: CategoryEnum | null;
+            gbpMinor: number | null;
+            eurMinor: number | null;
+        };
+    } & {
+        id: string;
+        totalMinor: number;
+        orderId: string;
+        productId: string;
+        quantity: number;
+        quantityBackordered: number | null;
+    })[];
+    coupon: {
+        category: CategoryEnum | null;
+        code: string;
+        expired: boolean;
+        discountPercentage: number;
+    } | null;
+} & {
     id: string;
-    status: PaymentStatusEnum;
-    order: OrderType | undefined;
-    orderId: string;
+    subTotalMinor: number;
+    totalMinor: number;
+    currency: CurrencyEnum;
+    customerId: string;
+    couponCode: string | null;
+    status: OrderStatusEnum;
+    country: CountryEnum;
     createdAt: Date;
+    expiresAt: Date;
+    paidAt: Date | null;
+    refundedAt: Date | null;
 };

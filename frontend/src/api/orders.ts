@@ -1,4 +1,3 @@
-import type { OrderType } from "../types/dataTypes";
 import type { OrderInputType } from "../types/inputTypes";
 import type {
     BackendError,
@@ -11,7 +10,7 @@ const base = import.meta.env.VITE_BACKEND_BASE;
 
 export async function createOrder(
     order: OrderInputType,
-): Promise<FetchSuccess<OrderType> | FetchError> {
+): Promise<FetchSuccess<string> | FetchError> {
     try {
         const result = await fetch(`${base}/orders`, {
             method: "POST",
@@ -22,7 +21,7 @@ export async function createOrder(
         });
 
         if (result.status === 200) {
-            const jsonResponse: BackendSuccess<OrderType> = await result.json();
+            const jsonResponse: BackendSuccess<string> = await result.json();
             return {
                 type: "SUCCESS",
                 status: 200,

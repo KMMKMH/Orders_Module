@@ -1,4 +1,4 @@
-import type { CustomerType } from "../types/dataTypes";
+import type { CustomerByEmailtype } from "../types/dataTypes";
 import type {
     BackendError,
     BackendSuccess,
@@ -10,12 +10,12 @@ const base = import.meta.env.VITE_BACKEND_BASE;
 
 export async function getCustomer(
     email: string,
-): Promise<FetchSuccess<CustomerType> | FetchError> {
+): Promise<FetchSuccess<CustomerByEmailtype> | FetchError> {
     try {
         const result = await fetch(`${base}/customers/${email}`);
 
         if (result.status === 200) {
-            const jsonResponse: BackendSuccess<CustomerType> =
+            const jsonResponse: BackendSuccess<CustomerByEmailtype> =
                 await result.json();
             return {
                 type: "SUCCESS",

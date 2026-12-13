@@ -6,6 +6,7 @@ import { getCustomer } from "../api/customers";
 import { createOrder } from "../api/orders";
 import { EUR_VAT, GBP_VAT } from "../constants/vat";
 import useCart from "../hooks/useCart";
+import type { CustomerByEmailtype } from "../types/dataTypes";
 import type { OrderInputType, OrderItemInputType } from "../types/inputTypes";
 import type { DisplayError } from "../types/responseTypes";
 
@@ -13,15 +14,33 @@ function Cart() {
     const navigate = useNavigate();
     const [error, setError] = useState<DisplayError | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
+    const [uniqueCategories, setUniqueCategories] = useState<string[]>([]);
+    const [customer, setCustomer] = useState<CustomerByEmailtype | null>(null);
     const [orderId, setOrderId] = useState("");
     const { cart, handleAdd, handleRemove, handleClearItem, handleClear } =
         useCart();
 
-    useEffect(() => {
-        setOrderId(crypto.randomUUID());
-    }, []);
+    function getCartCategories(): string[] {
+        if (!cart || Object.keys(cart).length === 0) {
+            setError({
+                title: "Form Error",
+                description: "Cart is empty",
+            });
+            setLoading(false);
+            return [];
+        }
 
-    async function handleCreateOrder(
+        const uniqueCategories = new Set<string>();
+        for (const item of Object.values(cart)) {
+            if (item.product.category) {
+                uniqueCategories.add(item.product.category);
+            }
+        }
+
+        return Array.from(uniqueCategories);
+    }
+
+    async function hanldeGetCustomer(
         event: React.SubmitEvent<HTMLFormElement>,
     ) {
         event.preventDefault();
@@ -54,19 +73,66 @@ function Cart() {
             return;
         }
 
-        const customer = customerResponse.data;
+        setCustomer(customerResponse.data);
+        setLoading(false);
+    }
+
+    async function handleCreateOrder(
+        event: React.SubmitEvent<HTMLFormElement>,
+    ) {
+        event.preventDefault();
+        if (loading) {
+            return;
+        }
+
+        setError(null);
+        setLoading(true);
+
+        if (!cart || Object.keys(cart).length === 0) {
+            setError({
+                title: "Form Error",
+                description: "Cart is empty",
+            });
+            setLoading(false);
+            return;
+        }
+
+        if (!customer) {
+            setLoading(false);
+            setError({
+                title: "Unexpected Error",
+                description: "Customer is null",
+            });
+            return;
+        }
+
+        const formData = new FormData(event.currentTarget);
+        const couponCode = String(formData.get("coupon"));
+        const coupon = customer.discountCoupons?.find(
+            (discountCoupon) => discountCoupon.code === couponCode,
+        );
+
         const vat = customer.orderCurrency === "GBP" ? GBP_VAT : EUR_VAT;
         const items: OrderItemInputType[] = Object.values(cart).map((item) => {
             const difference = item.quantity - item.product.inStock;
             const quantityBackordered = difference > 0 ? difference : undefined;
 
-            const unitPrice: number | undefined =
-                customer.orderCurrency === "GBP"
+            const discountCondition =
+                coupon &&
+                (!coupon.category || item.product.category === coupon.category);
+            const discountPercentage = discountCondition
+                ? coupon.discountPercentage / 100
+                : 0;
+
+            const unitPrice =
+                (customer.orderCurrency === "GBP"
                     ? item.product.gbpMinor
-                    : item.product.eurMinor;
-            const totalMinor = unitPrice
-                ? unitPrice * item.quantity
-                : item.quantity;
+                    : item.product.eurMinor) ?? 1;
+
+            const discountAmount = Math.round(
+                unitPrice * item.quantity * discountPercentage,
+            );
+            const totalMinor = unitPrice * item.quantity - discountAmount;
 
             return {
                 currency: customer.orderCurrency,
@@ -76,18 +142,9 @@ function Cart() {
                 totalMinor,
             };
         });
-        const subTotalMinor = Object.values(cart)
+        const subTotalMinor = items
             .map((item) => {
-                const unitPrice: number | undefined =
-                    customer.orderCurrency === "GBP"
-                        ? item.product.gbpMinor
-                        : item.product.eurMinor;
-
-                if (!unitPrice) {
-                    return item.quantity;
-                }
-
-                return unitPrice * item.quantity;
+                return item.totalMinor;
             })
             .reduce((prev, curr) => prev + curr, 0);
         const totalMinor = Math.round(subTotalMinor + subTotalMinor * vat);
@@ -96,7 +153,7 @@ function Cart() {
             currency: customer.orderCurrency,
             country: customer.deliveryCountry,
             customerId: customer.id,
-            couponCode: undefined,
+            couponCode: coupon?.code,
             subTotalMinor,
             totalMinor,
             items,
@@ -116,6 +173,11 @@ function Cart() {
         navigate(`/orders?id=${order.id}`);
     }
 
+    useEffect(() => {
+        setUniqueCategories(getCartCategories());
+        setOrderId(crypto.randomUUID());
+    }, []);
+
     return (
         <section>
             <Header />
@@ -134,6 +196,7 @@ function Cart() {
                             <tr>
                                 <th>Name</th>
                                 <th>Description</th>
+                                <th>Unit Price</th>
                                 <th>Quantity</th>
                             </tr>
                         </thead>
@@ -145,6 +208,14 @@ function Cart() {
                                             <td>{item.product.name}</td>
                                             <td>
                                                 {item.product.shortDescription}
+                                            </td>
+                                            <td>
+                                                {item.product.eurMinor
+                                                    ? `EUR: ${item.product.eurMinor / 100} | `
+                                                    : ""}
+                                                {item.product.gbpMinor
+                                                    ? `GBP: ${item.product.gbpMinor / 100}`
+                                                    : ""}
                                             </td>
                                             <td>
                                                 <button
@@ -185,9 +256,9 @@ function Cart() {
                 <section className="panel">
                     <form
                         action={"/orders"}
-                        onSubmit={(event) => {
-                            handleCreateOrder(event);
-                        }}
+                        onSubmit={
+                            customer ? handleCreateOrder : hanldeGetCustomer
+                        }
                     >
                         <label htmlFor="email">Email address</label>
                         <input
@@ -197,11 +268,48 @@ function Cart() {
                             name="email"
                             placeholder="account@example.com"
                         />
-                        <label htmlFor="coupon">Coupon</label>
-                        <select defaultValue={"None"} id="coupon" name="coupon">
-                            <option value={undefined}>None</option>
-                        </select>
-                        <button type="submit">Create Order</button>
+                        {customer && (
+                            <>
+                                <label htmlFor="coupon">Coupon</label>
+                                <select
+                                    defaultValue={"None"}
+                                    id="coupon"
+                                    name="coupon"
+                                >
+                                    <option key={"None"} value={undefined}>
+                                        None
+                                    </option>
+                                    {customer.discountCoupons?.map((coupon) => {
+                                        const categoryCondition =
+                                            !coupon.category ||
+                                            uniqueCategories.includes(
+                                                coupon.category,
+                                            );
+
+                                        if (
+                                            !coupon.expired &&
+                                            categoryCondition
+                                        ) {
+                                            return (
+                                                <option
+                                                    key={coupon.code}
+                                                    value={coupon.code}
+                                                >
+                                                    {coupon.code} |{" "}
+                                                    {coupon.category ?? "ALL"} |{" "}
+                                                    {coupon.discountPercentage}%
+                                                </option>
+                                            );
+                                        }
+
+                                        return <></>;
+                                    })}
+                                </select>
+                            </>
+                        )}
+                        <button type="submit">
+                            {customer ? "Create Order" : "Submit Email"}
+                        </button>
                         {loading && <h3>Loading...</h3>}
                         {error && (
                             <h3>
