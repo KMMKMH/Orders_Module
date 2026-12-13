@@ -15,14 +15,8 @@ function Product({ product }: ProductComponentType) {
             <h5>{product.shortDescription}</h5>
             <h5>Stock: {product.inStock}</h5>
             <h5>
-                EUR:{" "}
-                {product.eurMinor === undefined
-                    ? "NaN"
-                    : product.eurMinor / 100}{" "}
-                | GBP:{" "}
-                {product.gbpMinor === undefined
-                    ? "NaN"
-                    : product.gbpMinor / 100}
+                {product.eurMinor ? `EUR: ${product.eurMinor / 100} | ` : ""}
+                {product.gbpMinor ? `GBP: ${product.gbpMinor / 100}` : ""}
             </h5>
             <div className="actions">
                 <button
