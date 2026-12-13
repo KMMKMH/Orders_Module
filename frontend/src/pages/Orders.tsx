@@ -1,11 +1,7 @@
-import { useSearchParams } from "react-router";
 import Header from "../components/Header";
 import "../css/Orders.css";
 
 function Orders() {
-    const [searchParams, setSearchParams] = useSearchParams();
-    console.log(Object.fromEntries(searchParams));
-
     return (
         <section>
             <Header />

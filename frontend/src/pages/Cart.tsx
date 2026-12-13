@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Header from "../components/Header";
 import "../css/Cart.css";
 import { useNavigate } from "react-router";
@@ -14,19 +14,13 @@ function Cart() {
     const navigate = useNavigate();
     const [error, setError] = useState<DisplayError | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
-    const [uniqueCategories, setUniqueCategories] = useState<string[]>([]);
     const [customer, setCustomer] = useState<CustomerByEmailtype | null>(null);
     const [orderId, setOrderId] = useState("");
     const { cart, handleAdd, handleRemove, handleClearItem, handleClear } =
         useCart();
 
-    function getCartCategories(): string[] {
+    const uniqueCategories = useMemo((): string[] => {
         if (!cart || Object.keys(cart).length === 0) {
-            setError({
-                title: "Form Error",
-                description: "Cart is empty",
-            });
-            setLoading(false);
             return [];
         }
 
@@ -38,7 +32,7 @@ function Cart() {
         }
 
         return Array.from(uniqueCategories);
-    }
+    }, [cart]);
 
     async function hanldeGetCustomer(
         event: React.SubmitEvent<HTMLFormElement>,
@@ -170,11 +164,12 @@ function Cart() {
             return;
         }
 
-        navigate(`/orders?id=${order.id}`);
+        handleClear();
+        localStorage.setItem("customerEmail", customer.email);
+        navigate(`/orders`);
     }
 
     useEffect(() => {
-        setUniqueCategories(getCartCategories());
         setOrderId(crypto.randomUUID());
     }, []);
 
@@ -266,6 +261,10 @@ function Cart() {
                             id="email"
                             type="email"
                             name="email"
+                            defaultValue={
+                                localStorage.getItem("customerEmail") ??
+                                undefined
+                            }
                             placeholder="account@example.com"
                         />
                         {customer && (
