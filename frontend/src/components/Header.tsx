@@ -12,9 +12,7 @@ function Header() {
                     <Link to={"/orders"}>Orders</Link>
                     <Link to={"/mail"}>Mail</Link>
                 </div>
-                <div className="account">
-                    <h3>Money: $1000</h3>
-                </div>
+                <div className="spacer"></div>
             </nav>
         </section>
     );
