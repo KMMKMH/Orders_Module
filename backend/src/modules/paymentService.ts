@@ -67,7 +67,7 @@ async function refundPayment(
                     where: {
                         orderId_status: {
                             orderId: refundData.orderId,
-                            status: PaymentStatus.REFUNDED,
+                            status: PaymentStatus.PAID,
                         },
                     },
                     data: {
