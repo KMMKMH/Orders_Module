@@ -6,11 +6,11 @@ export const orderIdRules = param("id")
     .isUUID()
     .withMessage("Order ID must be a non empty UUID string");
 
-export const customerIdRules = param("customerId")
+export const customerEmailRules = param("customerEmail")
     .isString()
     .notEmpty()
-    .isUUID()
-    .withMessage("Customer ID must be a non empty UUID string");
+    .isEmail()
+    .withMessage("Customer email must be a non empty string");
 
 export const postOrderRules = [
     body("id")

@@ -47,11 +47,13 @@ async function findOrderById(id: string): Promise<BackendSuccessType<Order>> {
 }
 
 async function findAllOrdersByCustomer(
-    customerId: string,
+    customerEmail: string,
 ): Promise<BackendSuccessType<Order[]>> {
     const result = await prisma.order.findMany({
         where: {
-            customerId,
+            customer: {
+                email: customerEmail,
+            },
         },
         orderBy: {
             createdAt: "desc",

@@ -1,7 +1,7 @@
 import { param } from "express-validator";
 
-export const customerIdRules = param("id")
+export const customerEmailRules = param("customerEmail")
     .isString()
     .notEmpty()
-    .isUUID()
-    .withMessage("Customer ID must be a non empty UUID string");
+    .isEmail()
+    .withMessage("Customer email must be a non empty string");

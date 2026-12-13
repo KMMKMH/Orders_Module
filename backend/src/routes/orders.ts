@@ -9,7 +9,7 @@ import {
 } from "../controllers/orders.ts";
 import { validate } from "../middleware/validation.ts";
 import {
-    customerIdRules,
+    customerEmailRules,
     orderIdRules,
     paymentOrderRules,
     postOrderRules,
@@ -19,8 +19,8 @@ const router = Router();
 
 router.get("/:id", orderIdRules, validate, getOrder);
 router.get(
-    "/customer/:customerId",
-    customerIdRules,
+    "/customer/:customerEmail",
+    customerEmailRules,
     validate,
     getOrdersByCustomer,
 );

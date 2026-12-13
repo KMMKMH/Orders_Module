@@ -16,8 +16,8 @@ async function getOrder(req: Request, res: Response): Promise<void> {
 }
 
 async function getOrdersByCustomer(req: Request, res: Response): Promise<void> {
-    const id = req.params.customerId.toString();
-    const response = await findAllOrdersByCustomer(id);
+    const email = req.params.customerEmail.toString();
+    const response = await findAllOrdersByCustomer(email);
     res.status(response.status).json(response);
     return;
 }

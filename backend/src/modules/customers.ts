@@ -4,15 +4,15 @@ import type { TransactionClient } from "../generated/prisma/internal/prismaNames
 import type { BackendSuccessType } from "../types/responseTypes.ts";
 import { BackendError } from "../utils/errors.ts";
 
-async function findCustomerById(
-    id: string,
+async function findCustomerByEmail(
+    email: string,
 ): Promise<BackendSuccessType<Customer>> {
     const result = await prisma.customer.findUnique({
-        where: { id },
+        where: { email },
     });
 
     if (!result) {
-        throw new BackendError(404, `Customer with id: ${id} not found`);
+        throw new BackendError(404, `Customer with email: ${email} not found`);
     }
 
     const response: BackendSuccessType<Customer> = {
@@ -39,4 +39,4 @@ async function updateCustomerBalance(
     });
 }
 
-export { findCustomerById, updateCustomerBalance };
+export { findCustomerByEmail, updateCustomerBalance };
