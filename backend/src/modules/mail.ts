@@ -3,10 +3,16 @@ import { type Mail, MailStatus } from "../generated/prisma/client.ts";
 import type { TransactionClient } from "../generated/prisma/internal/prismaNamespace.ts";
 import type { SentMailDataType } from "../types/dataTypes.ts";
 import type { MailDataInputType, MailInputType } from "../types/inputTypes.ts";
-import type { BackendSuccessType } from "../types/responseTypes.ts";
+import type {
+    BackendSuccessType,
+    MailByIdType,
+    MailsByCustomerType,
+} from "../types/responseTypes.ts";
 import { BackendError, MailError } from "../utils/errors.ts";
 
-async function findMailById(id: string): Promise<BackendSuccessType<Mail>> {
+async function findMailById(
+    id: string,
+): Promise<BackendSuccessType<MailByIdType>> {
     const result = await prisma.mail.findUnique({
         where: { id },
     });
@@ -15,7 +21,7 @@ async function findMailById(id: string): Promise<BackendSuccessType<Mail>> {
         throw new BackendError(404, `Mail with id: ${id} not found`);
     }
 
-    const response: BackendSuccessType<Mail> = {
+    const response: BackendSuccessType<MailByIdType> = {
         status: 200,
         data: result,
     };
@@ -24,7 +30,7 @@ async function findMailById(id: string): Promise<BackendSuccessType<Mail>> {
 
 async function findAllSentMailsByCustomer(
     customerEmail: string,
-): Promise<BackendSuccessType<Mail[]>> {
+): Promise<BackendSuccessType<MailsByCustomerType>> {
     const result = await prisma.mail.findMany({
         where: {
             customerEmail,
@@ -35,7 +41,7 @@ async function findAllSentMailsByCustomer(
         },
     });
 
-    const response: BackendSuccessType<Mail[]> = {
+    const response: BackendSuccessType<MailsByCustomerType> = {
         status: 200,
         data: result,
     };

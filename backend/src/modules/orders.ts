@@ -14,7 +14,10 @@ import type {
     PaymentDataInputType,
     RefundDataInputType,
 } from "../types/inputTypes.ts";
-import type { BackendSuccessType } from "../types/responseTypes.ts";
+import type {
+    BackendSuccessType,
+    OrderByIdType,
+} from "../types/responseTypes.ts";
 import { BackendError } from "../utils/errors.ts";
 import { connectCoupon, disconnectCoupon } from "./coupons.ts";
 import { createMailWithPayment, generateMailBody } from "./mail.ts";
@@ -22,7 +25,9 @@ import { createOrderItems, deletOrderItems } from "./orderItems.ts";
 import { createPayment, refundPayment } from "./paymentService.ts";
 import { updateProductStock } from "./products.ts";
 
-async function findOrderById(id: string): Promise<BackendSuccessType<Order>> {
+async function findOrderById(
+    id: string,
+): Promise<BackendSuccessType<OrderByIdType>> {
     const result = await prisma.order.findUnique({
         where: { id },
         include: {
@@ -39,7 +44,7 @@ async function findOrderById(id: string): Promise<BackendSuccessType<Order>> {
         throw new BackendError(404, `Order with id: ${id} not found`);
     }
 
-    const response: BackendSuccessType<Order> = {
+    const response: BackendSuccessType<OrderByIdType> = {
         status: 200,
         data: result,
     };
@@ -326,9 +331,9 @@ async function refundOrder(
     return transactionResponse;
 }
 
-async function cancelOrder(id: string): Promise<BackendSuccessType<null>> {
-    const transactionResponse = await atomic<BackendSuccessType<null>>(
-        async (transactionClient): Promise<BackendSuccessType<null>> => {
+async function cancelOrder(id: string): Promise<BackendSuccessType<string>> {
+    const transactionResponse = await atomic<BackendSuccessType<string>>(
+        async (transactionClient): Promise<BackendSuccessType<string>> => {
             const order = await transactionClient.order.findUnique({
                 where: {
                     id,
@@ -362,9 +367,9 @@ async function cancelOrder(id: string): Promise<BackendSuccessType<null>> {
                 where: { id: order.id },
             });
 
-            const response: BackendSuccessType<null> = {
+            const response: BackendSuccessType<string> = {
                 status: 200,
-                data: null,
+                data: order.id,
             };
             return response;
         },
