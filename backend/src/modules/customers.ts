@@ -9,6 +9,9 @@ async function findCustomerByEmail(
 ): Promise<BackendSuccessType<Customer>> {
     const result = await prisma.customer.findUnique({
         where: { email },
+        include: {
+            discountCoupons: true,
+        },
     });
 
     if (!result) {

@@ -33,7 +33,9 @@ async function main() {
                 id: true,
             },
         });
-    } catch (error) {}
+    } catch (error) {
+        console.error(error);
+    }
 
     const products: ProductCreateInput[] = [
         {
@@ -106,7 +108,9 @@ async function main() {
         await prisma.product.createMany({
             data: products,
         });
-    } catch (error) {}
+    } catch (error) {
+        console.error(error);
+    }
 
     const coupons: DiscountCouponCreateInput[] = [
         {
@@ -137,10 +141,14 @@ async function main() {
     ];
 
     try {
-        await prisma.discountCoupon.createMany({
-            data: coupons,
-        });
-    } catch (error) {}
+        for (const coupon of coupons) {
+            await prisma.discountCoupon.create({
+                data: coupon,
+            });
+        }
+    } catch (error) {
+        console.error(error);
+    }
 
     await prisma.mailSetting.upsert({
         where: { id: 1 },
