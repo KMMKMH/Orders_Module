@@ -17,11 +17,6 @@ export const postMailRules = [
         .isString()
         .notEmpty()
         .withMessage("Body must be a non empty string"),
-    body("orderId")
-        .isString()
-        .notEmpty()
-        .isUUID()
-        .withMessage("Order ID must be a non empty UUID string"),
     body("customerEmail")
         .isString()
         .notEmpty()

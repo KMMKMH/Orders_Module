@@ -247,7 +247,7 @@ async function payOrder(
                 });
                 const vatRate =
                     order.currency === Currency.GBP ? GBP_VAT : EUR_VAT;
-                const vat = order.subTotalMinor * vatRate;
+                const vat = Math.round(order.subTotalMinor * vatRate);
                 const total = order.subTotalMinor + vat;
                 const mailData: MailDataInputType = {
                     orderId: order.id,
