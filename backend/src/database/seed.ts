@@ -10,7 +10,6 @@ import { prisma } from "./client.ts";
 async function main() {
     const customers: CustomerCreateInput[] = [
         {
-            id: "alice",
             name: "Alice Morgan",
             email: "alice@example.com",
             balanceMinor: 1000000,
@@ -18,7 +17,6 @@ async function main() {
             orderCurrency: Currency.GBP,
         },
         {
-            id: "ciaran",
             name: "Ciaran Kelly",
             email: "ciaran@example.com",
             balanceMinor: 1000000,
