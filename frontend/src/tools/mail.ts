@@ -4,7 +4,7 @@ export function generateMailBody(mailData: MailDataInputType) {
     const body = [
         `Order: ${mailData.orderId}`,
         ``,
-        `Dear ${mailData.userEmail},`,
+        `Dear ${mailData.name},`,
         ``,
         `Your order has been paid successfully. This email contains the receipt of your order.`,
         ``,

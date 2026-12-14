@@ -1,9 +1,5 @@
 import type { CountryEnum, CurrencyEnum } from "./dataTypes";
 
-export type ConnectIdType = {
-    id: string;
-};
-
 export type OrderInputType = {
     id: string;
     subTotalMinor: number;
@@ -23,17 +19,6 @@ export type OrderItemInputType = {
     productId: string;
 };
 
-export type AdjustmentItemType = {
-    quantity: number;
-    productId: string;
-};
-
-export type MailInputType = {
-    body: string;
-    orderId: string;
-    customerEmail: string;
-};
-
 export type MailItemsType = {
     productId: string;
     name: string;
@@ -45,25 +30,10 @@ export type MailItemsType = {
 
 export type MailDataInputType = {
     orderId: string;
-    userEmail: string;
+    name: string;
     currency: CurrencyEnum;
     items: MailItemsType[];
     subTotal: number;
     vat: number;
     total: number;
 };
-
-export type PaymentInputType = {
-    orderId: string;
-    customerId: string;
-    amount: number;
-};
-
-export type RefundInputType = PaymentInputType;
-
-export type PaymentDataInputType = {
-    orderId: string;
-    fail: boolean;
-};
-
-export type RefundDataInputType = PaymentDataInputType;
