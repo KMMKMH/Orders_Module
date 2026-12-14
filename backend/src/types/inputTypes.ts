@@ -45,7 +45,7 @@ export type MailItemsType = {
 
 export type MailDataInputType = {
     orderId: string;
-    userEmail: string;
+    name: string;
     currency: Currency;
     items: MailItemsType[];
     subTotal: number;

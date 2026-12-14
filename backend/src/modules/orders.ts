@@ -185,6 +185,7 @@ async function payOrder(
                     customer: {
                         select: {
                             email: true,
+                            name: true,
                         },
                     },
                 },
@@ -251,7 +252,7 @@ async function payOrder(
                 const total = order.subTotalMinor + vat;
                 const mailData: MailDataInputType = {
                     orderId: order.id,
-                    userEmail: order.customer.email,
+                    name: order.customer.name,
                     currency: order.currency,
                     items: mailItems,
                     subTotal: order.subTotalMinor,
