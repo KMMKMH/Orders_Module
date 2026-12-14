@@ -121,12 +121,18 @@ function Cart() {
             );
             const totalMinor = unitPrice * item.quantity - discountAmount;
 
+            const currency = item.product.gbpMinor
+                ? item.product.eurMinor
+                    ? customer.orderCurrency
+                    : "GBP"
+                : "EUR";
+
             return {
-                currency: customer.orderCurrency,
                 productId: item.product.id,
                 quantity: item.quantity,
                 quantityBackordered,
                 totalMinor,
+                currency,
             };
         });
         const subTotalMinor = items
