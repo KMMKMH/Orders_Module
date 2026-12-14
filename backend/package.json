@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "concurrently --kill-others-on-fail \"npm:dev:api\" \"npm:dev:worker\"",
     "dev:api": "tsx ./src/app.ts",
-    "dev:worker":"tsx ./src/workers/index.ts",
+    "dev:worker": "tsx ./src/workers/index.ts",
     "seed": "tsx ./src/database/seed.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "jest --runInBand"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +28,7 @@
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "concurrently": "^10.1.0",
+    "jest": "^30.5.2",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
