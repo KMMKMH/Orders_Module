@@ -45,3 +45,28 @@
     max-width: 100px;
     align-self: center;
 }
+
+@media (max-width: 900px) {
+    .cart {
+        flex-direction: column;
+    }
+
+    .cart #remove-btn {
+        margin-top: 7px;
+        margin-bottom: 5px;
+    }
+}
+
+@media (max-width: 470px) {
+    .cart th, td {
+        font-size: small;
+    }
+
+    .cart td button {
+        font-size: small;
+    }
+
+    .cart #remove-btn {
+        margin-top: 7px;
+    }
+}

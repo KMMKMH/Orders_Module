@@ -404,7 +404,6 @@ function Orders() {
                                 <thead>
                                     <tr>
                                         <th>Name</th>
-                                        <th>Description</th>
                                         <th>Unit Price ({order.currency})</th>
                                         <th>Quantity</th>
                                         {order.coupon && <th>Coupon</th>}
@@ -416,12 +415,6 @@ function Orders() {
                                         return (
                                             <tr key={item.id}>
                                                 <td>{item.product.name}</td>
-                                                <td>
-                                                    {
-                                                        item.product
-                                                            .shortDescription
-                                                    }
-                                                </td>
                                                 <td>
                                                     {order.currency === "EUR"
                                                         ? (item.product
@@ -476,6 +469,14 @@ function Orders() {
                             <h3>
                                 Total: {order.totalMinor / 100} {order.currency}
                             </h3>
+                            {actionLoading && <h3>Loading...</h3>}
+                            {actionError && (
+                                <h3>
+                                    {actionError.title} |{" "}
+                                    {actionError.description}
+                                </h3>
+                            )}
+                            {mailSent && <h3>Mail sent</h3>}
                             <section className="order-actions">
                                 {order.status === "PENDING" && (
                                     <>
@@ -521,14 +522,6 @@ function Orders() {
                                     </>
                                 )}
                             </section>
-                            {actionLoading && <h3>Loading...</h3>}
-                            {actionError && (
-                                <h3>
-                                    {actionError.title} |{" "}
-                                    {actionError.description}
-                                </h3>
-                            )}
-                            {mailSent && <h3>Mail sent</h3>}
                         </div>
                     )}
                 </section>

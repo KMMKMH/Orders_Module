@@ -35,3 +35,19 @@
 .mail .details .line {
     margin: 5px 0px;
 }
+
+.mail .details {
+    margin-bottom: 50px;
+}
+
+@media (max-width: 900px) {
+    .mail {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 470px) {
+    .mail th, td {
+        font-size: small;
+    }
+}

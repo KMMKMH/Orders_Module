@@ -6,6 +6,7 @@ import { getCustomer } from "../api/customers";
 import { createOrder } from "../api/orders";
 import { EUR_VAT, GBP_VAT } from "../constants/vat";
 import useCart from "../hooks/useCart";
+import { generateUUID } from "../tools/uuis";
 import type { CustomerByEmailtype } from "../types/dataTypes";
 import type { OrderInputType, OrderItemInputType } from "../types/inputTypes";
 import type { DisplayError } from "../types/responseTypes";
@@ -161,7 +162,7 @@ function Cart() {
     }
 
     useEffect(() => {
-        setOrderId(crypto.randomUUID());
+        setOrderId(generateUUID());
         const email = localStorage.getItem("customerEmail");
         const submitBtn: HTMLButtonElement | null =
             document.querySelector("#submitBtn");
@@ -228,6 +229,7 @@ function Cart() {
                                                     +
                                                 </button>{" "}
                                                 <button
+                                                    id="remove-btn"
                                                     type={"button"}
                                                     onClick={() =>
                                                         handleClearItem(id)

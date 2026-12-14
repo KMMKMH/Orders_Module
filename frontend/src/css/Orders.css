@@ -67,4 +67,17 @@
 
 .orders .order-actions button {
     font-size: medium;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 900px) {
+    .orders {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 470px) {
+    .orders th, td {
+        font-size: small;
+    }
 }
