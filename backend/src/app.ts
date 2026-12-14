@@ -12,7 +12,21 @@ import productsRouter from "./routes/products.ts";
 
 const app = express();
 
-app.use(cors({ origin: env.FRONTEND_ORIGIN }));
+const allowedOrigins = [env.FRONTEND_ORIGIN, env.FRONTEND_LOCALHOST_ORIGIN];
+
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            if (!origin) return callback(null, true);
+
+            if (allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+
+            callback(null, false);
+        },
+    }),
+);
 app.use(express.json());
 app.use("/products", productsRouter);
 app.use("/orders", ordersRouter);
