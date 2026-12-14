@@ -279,7 +279,7 @@ function Orders() {
         const vat = customer.orderCurrency === "EUR" ? EUR_VAT : GBP_VAT;
         const mailData: MailDataInputType = {
             orderId: id,
-            userEmail: customer.email,
+            name: customer.name,
             currency: customer.orderCurrency,
             items: mailItems,
             subTotal: order.subTotalMinor,
